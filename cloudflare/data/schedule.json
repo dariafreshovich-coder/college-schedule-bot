@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T00:04:05.731605Z",
+  "generated_at": "2026-11-30T08:04:05.636838Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -857,7 +857,7 @@
         },
         "2": {
           "subject": "Разговоры о важном",
-          "room": "34",
+          "room": "а.зал",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -1139,7 +1139,7 @@
       "тг1-25/1": {
         "1": {
           "subject": "Химия",
-          "room": "403",
+          "room": "",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -1881,7 +1881,7 @@
         },
         "4": {
           "subject": "Химия",
-          "room": "305",
+          "room": "",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -2393,7 +2393,7 @@
         },
         "6": {
           "subject": "Химия",
-          "room": "37",
+          "room": "",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -2445,7 +2445,7 @@
         },
         "6": {
           "subject": "Ин.яз в пд",
-          "room": "210/2",
+          "room": "",
           "teacher": "Ковтун Е.Е.",
           "changed": false,
           "cancelled": false,
@@ -2454,9 +2454,9 @@
       },
       "пд1-25/4": {
         "4": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Кабриль В.В.",
+          "subject": "Конституц.право",
+          "room": "305",
+          "teacher": "Горобец Т.Ю.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -6964,6 +6964,40 @@
           "change_from": ""
         }
       },
+      "ст1-25/3": {
+        "1": {
+          "subject": "ДПО",
+          "room": "",
+          "teacher": "Вяткина А.И.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "2": {
+          "subject": "Физкультура",
+          "room": "",
+          "teacher": "Васильченко М.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "МДК 05.01",
+          "room": "",
+          "teacher": "Сведенцев А.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Ин.яз в ПД",
+          "room": "",
+          "teacher": "Ковтун Е.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "ст1-25/4": {
         "1": {
           "subject": "Практика",
@@ -7767,32 +7801,6 @@
           "subject": "АСУ",
           "room": "35",
           "teacher": "Крестина И.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "ст1-25/3": {
-        "2": {
-          "subject": "Физкультура",
-          "room": "",
-          "teacher": "Васильченко М.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "МДК 05.01",
-          "room": "",
-          "teacher": "Сведенцев А.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Ин.яз в ПД",
-          "room": "",
-          "teacher": "Ковтун Е.Е.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -8621,7 +8629,7 @@
         },
         "5": {
           "subject": "БЖД",
-          "room": "402/2",
+          "room": "",
           "teacher": "Коптяева Я.Ю.",
           "changed": false,
           "cancelled": false,
@@ -9844,40 +9852,6 @@
           "change_from": ""
         }
       },
-      "ст1-25/3": {
-        "2": {
-          "subject": "ДПО",
-          "room": "",
-          "teacher": "Вяткина А.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "Ин.яз в ПД",
-          "room": "",
-          "teacher": "Ковтун Е.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Математика",
-          "room": "",
-          "teacher": "Ашпина О.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Литература",
-          "room": "",
-          "teacher": "Коновалова О.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "пкд1-25/3": {
         "2": {
           "subject": "Литература",
@@ -10291,6 +10265,32 @@
           "subject": "ДПО",
           "room": "",
           "teacher": "Вяткина А.И.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "ст1-25/3": {
+        "3": {
+          "subject": "Ин.яз в ПД",
+          "room": "",
+          "teacher": "Ковтун Е.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Математика",
+          "room": "",
+          "teacher": "Ашпина О.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Литература",
+          "room": "",
+          "teacher": "Коновалова О.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -10723,5 +10723,60 @@
     },
     "сб": {}
   },
-  "changes": {}
+  "changes": {
+    "2026-11-30": {
+      "тг1-25/1": {
+        "1": {
+          "lesson": {
+            "subject": "Математика",
+            "room": "403",
+            "teacher": "Верхотурова А.В.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Химия (Чижов А.А.)"
+        }
+      },
+      "пкд1-26/3": {
+        "5": {
+          "lesson": {
+            "subject": "Русский язык",
+            "room": "210/2",
+            "teacher": "Коновалова О.В.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Химия (Чижов А.А.)"
+        }
+      },
+      "тп1-23": {
+        "5": {
+          "lesson": {
+            "subject": "Осн.экономики",
+            "room": "107",
+            "teacher": "Иншакова Е.В.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Ин.яз в пд (Ковтун Е.Е.)"
+        }
+      },
+      "пкд1-25/3": {
+        "4": {
+          "lesson": {
+            "subject": "Обществознание",
+            "room": "305",
+            "teacher": "Брылев Д.А.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Химия (Чижов А.А.)"
+        }
+      }
+    }
+  }
 }
