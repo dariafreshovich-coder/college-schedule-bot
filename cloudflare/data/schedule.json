@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T09:49:10.801144Z",
+  "generated_at": "2026-12-06T18:21:42.614358Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -587,14 +587,6 @@
           "subject": "Химия",
           "room": "26",
           "teacher": "Прокопов Е.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Иностранный язык",
-          "room": "",
-          "teacher": "Бланкина А.К.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
