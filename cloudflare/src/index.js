@@ -16,6 +16,7 @@ const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщ�
 const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
 const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
 const TELEGRAM_TEXT_LIMIT = 4096;
+const TELEGRAM_CAPTION_LIMIT = 1024;
 const SCHEDULE_MEMORY_CACHE_MS = 30_000;
 const NAVIGATION = {
   today: "Сейчас",
@@ -162,13 +163,13 @@ async function handleMessage(message, env, ctx) {
 
   const prompt = message.reply_to_message?.text;
   if (!navigation && message.reply_to_message?.from?.is_bot && prompt?.startsWith(ERROR_REPORT_PROMPT)) {
-    await submitErrorReport(env, message, text);
+    await submitErrorReport(env, message);
     return;
   }
 
   const knownUser = privateChat && !navigation && !command.startsWith("/") ? await getUser(env, userId) : undefined;
   if (knownUser?.private_screen === "report") {
-    await submitErrorReport(env, message, text);
+    await submitErrorReport(env, message);
     return;
   }
 
@@ -449,7 +450,7 @@ async function startErrorReport(env, chatId, userId, sourceMessageId, notice = "
       force_reply: true, selective: true, input_field_placeholder: "Опишите ошибку",
     });
   }
-  const prompt = "📝 Опиши ошибку одним сообщением.";
+  const prompt = "📝 Опиши ошибку одним сообщением или пришли один скриншот. Группу, дату и номер пары можно указать в подписи.";
   const text = notice ? `${prompt}\n\n${notice}` : prompt;
   return showPrivateScreen(env, chatId, userId, {
     screen: "report", text, sourceMessageId,
@@ -574,8 +575,8 @@ function isErrorReportAdminChat(env, chatId) {
   return Boolean(adminChatId) && String(chatId) === adminChatId;
 }
 
-function extractErrorReportUserId(message) {
-  const [title, , id] = String(message.reply_to_message?.text || "").split(/\r?\n/, 3);
+function extractErrorReportUserId(reportText) {
+  const [title, , id] = reportText.split(/\r?\n/, 3);
   if (title !== ERROR_REPORT_TITLE) return null;
   const match = id?.match(/^(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(\d+)\s*$/iu);
   return match?.[1] || null;
@@ -583,8 +584,10 @@ function extractErrorReportUserId(message) {
 
 async function handleAdminErrorReportReply(env, message) {
   if (!isErrorReportAdminChat(env, message.chat?.id)) return false;
-  if (!message.reply_to_message?.from?.is_bot) return false;
-  if (!message.reply_to_message.text?.startsWith(ERROR_REPORT_TITLE)) return false;
+  const report = message.reply_to_message;
+  if (!report?.from?.is_bot) return false;
+  const reportText = report.text || report.caption || "";
+  if (!reportText.startsWith(ERROR_REPORT_TITLE)) return false;
 
   const replyOptions = {
     reply_parameters: { message_id: message.message_id, allow_sending_without_reply: true },
@@ -593,7 +596,7 @@ async function handleAdminErrorReportReply(env, message) {
     replyOptions.message_thread_id = message.message_thread_id;
   }
   const replyToAdmin = (text) => sendMessage(env, message.chat.id, text, null, replyOptions);
-  const userId = extractErrorReportUserId(message);
+  const userId = extractErrorReportUserId(reportText);
   if (!userId) {
     await replyToAdmin("❌ Не удалось прочитать ID пользователя. Ответь на исходное сообщение с жалобой.");
     return true;
@@ -619,7 +622,7 @@ async function handleAdminErrorReportReply(env, message) {
   return true;
 }
 
-async function submitErrorReport(env, message, text) {
+async function submitErrorReport(env, message) {
   if (message.chat.type !== "private") {
     await sendMessage(env, message.chat.id, "Отправь жалобу в личном чате с ботом, чтобы получить ответ администратора.");
     return;
@@ -631,8 +634,15 @@ async function submitErrorReport(env, message, text) {
     ).bind(String(message.chat.id), message.message_id, message.date ?? Math.floor(Date.now() / 1000)).run();
   }
   const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, message.reply_to_message?.message_id, reply, true);
-  if (!text) {
-    await startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, "Нужно написать текст жалобы.");
+  const retryReport = (notice) => startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, notice);
+  const screenshot = Boolean(message.photo?.length || message.document?.mime_type?.startsWith("image/"));
+  const text = (screenshot ? message.caption || "" : message.text || "").trim();
+  if (message.media_group_id) {
+    await retryReport("Пришли, пожалуйста, один скриншот отдельно от альбома.");
+    return;
+  }
+  if (!text && !screenshot) {
+    await retryReport("Пришли текст жалобы или скриншот как фото либо файл изображения.");
     return;
   }
 
@@ -652,12 +662,16 @@ async function submitErrorReport(env, message, text) {
     return;
   }
 
-  const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ") || "пользователь";
+  const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "пользователь";
   const username = message.from?.username ? `@${message.from.username}` : "без username";
   const attribution = `👤 ${sender} (${username})`;
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
-  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", text, "", replyHint].join("\n").length > TELEGRAM_TEXT_LIMIT) {
-    await startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, "Сообщение слишком длинное. Сократи описание ошибки.");
+  const detail = text || "Скриншот без подписи.";
+  const limit = screenshot ? TELEGRAM_CAPTION_LIMIT : TELEGRAM_TEXT_LIMIT;
+  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", detail, "", replyHint].join("\n").length > limit) {
+    await retryReport(screenshot
+      ? "Подпись слишком длинная. Пришли скриншот повторно с короткой подписью."
+      : "Сообщение слишком длинное. Сократи описание ошибки.");
     return;
   }
   const report = [
@@ -665,11 +679,19 @@ async function submitErrorReport(env, message, text) {
     escapeHtml(attribution),
     `🆔 <code>${userId}</code>`,
     "",
-    `<blockquote>${escapeHtml(text)}</blockquote>`,
+    `<blockquote>${escapeHtml(detail)}</blockquote>`,
     "",
     replyHint,
   ].join("\n");
-  const result = await sendMessage(env, adminChatId, report);
+  const result = screenshot
+    ? await telegram(env, "copyMessage", {
+      chat_id: adminChatId,
+      from_chat_id: message.chat.id,
+      message_id: message.message_id,
+      caption: report,
+      parse_mode: "HTML",
+    })
+    : await sendMessage(env, adminChatId, report);
   if (result?.ok) {
     const reportedAt = new Date().toISOString();
     await env.DB.prepare(
