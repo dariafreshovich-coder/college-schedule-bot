@@ -16,6 +16,7 @@ const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщ�
 const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
 const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
 const TELEGRAM_TEXT_LIMIT = 4096;
+const SCHEDULE_MEMORY_CACHE_MS = 30_000;
 const NAVIGATION = {
   today: "Сейчас",
   previous: "◀",
@@ -28,6 +29,7 @@ const NAVIGATION = {
   back: "⬅️ Назад к расписанию",
 };
 let userColumnsReady = false;
+let cachedSchedule;
 
 const BELL_SCHEDULES = {
   regular: {
@@ -112,7 +114,7 @@ export default {
       }
 
       // Telegram gets a quick 200; the actual reply continues in the background.
-      ctx.waitUntil(handleUpdate(update, env));
+      ctx.waitUntil(handleUpdate(update, env, ctx));
       return new Response("ok");
     }
 
@@ -126,7 +128,7 @@ export default {
   },
 };
 
-async function handleUpdate(update, env) {
+async function handleUpdate(update, env, ctx) {
   try {
     await ensureUserScheduleColumns(env);
     if (update.callback_query) {
@@ -134,7 +136,7 @@ async function handleUpdate(update, env) {
       return;
     }
     if (update.message) {
-      await handleMessage(update.message, env);
+      await handleMessage(update.message, env, ctx);
     }
   } catch (error) {
     console.error("update error", error);
@@ -148,7 +150,7 @@ async function handleUpdate(update, env) {
   }
 }
 
-async function handleMessage(message, env) {
+async function handleMessage(message, env, ctx) {
   const chatId = message.chat.id;
   const userId = message.from?.id ?? chatId;
   const text = (message.text || "").trim();
@@ -165,7 +167,7 @@ async function handleMessage(message, env) {
   }
 
   if (privateChat && (navigation || ["/start", "/help", "/group", "/groups", "/today", "/tomorrow", "/refresh", "/notify"].includes(command))) {
-    await deleteMessage(env, chatId, message.message_id);
+    ctx.waitUntil(deleteMessage(env, chatId, message.message_id));
   }
 
   if (navigation && text === NAVIGATION.more) {
@@ -184,13 +186,15 @@ async function handleMessage(message, env) {
   }
 
   const forceRefresh = command === "/refresh";
-  const data = await loadSchedule(env, forceRefresh);
+  const [data, user] = await Promise.all([
+    loadSchedule(env, forceRefresh),
+    privateChat || command === "/start" ? getUser(env, userId) : undefined,
+  ]);
 
   if (command === "/start") {
-    const user = await getUser(env, userId);
     const group = findGroup(data, user?.group_name);
     if (group) {
-      await showSchedule(env, chatId, userId, data, 0, { privateChat });
+      await showSchedule(env, chatId, userId, data, 0, { privateChat, user });
     } else {
       await showAuxiliaryScreen(env, chatId, userId, privateChat, "Привет! Напиши часть названия группы или выбери её из списка:", groupsKeyboard(data.groups));
     }
@@ -210,22 +214,21 @@ async function handleMessage(message, env) {
   }
 
   if (command === "/today" || command === "/refresh" || (navigation && text === NAVIGATION.today)) {
-    await showSchedule(env, chatId, userId, data, 0, { privateChat });
+    await showSchedule(env, chatId, userId, data, 0, { privateChat, user });
     return;
   }
 
   if (command === "/tomorrow") {
-    await showSchedule(env, chatId, userId, data, 1, { privateChat });
+    await showSchedule(env, chatId, userId, data, 1, { privateChat, user });
     return;
   }
 
   if (navigation && [NAVIGATION.previous, NAVIGATION.next, NAVIGATION.back].includes(text)) {
-    const user = await getUser(env, userId);
     const selected = savedScheduleDate(user, env.TIMEZONE || "Asia/Novokuznetsk");
     const day = text === NAVIGATION.back
       ? selected
       : dateFromIso(adjacentDate(selected, text === NAVIGATION.previous ? -1 : 1));
-    await showSchedule(env, chatId, userId, data, day, { privateChat });
+    await showSchedule(env, chatId, userId, data, day, { privateChat, user });
     return;
   }
 
@@ -267,11 +270,13 @@ async function handleCallback(callback, env) {
     return;
   }
 
-  const data = await loadSchedule(env, false);
   const callbackData = callback.data || "";
-  await answerCallback(env, callbackId);
+  if (callbackData === "noop") {
+    await answerCallback(env, callbackId);
+    return;
+  }
 
-  if (callbackData === "noop") return;
+  const [data] = await Promise.all([loadSchedule(env, false), answerCallback(env, callbackId)]);
 
   if (callbackData === "m:s") {
     if (privateChat) {
@@ -355,8 +360,8 @@ async function handleCallback(callback, env) {
   }
 }
 
-async function showSchedule(env, chatId, userId, data, day, { privateChat = false, notice = "", sourceMessageId } = {}) {
-  const user = await getUser(env, userId);
+async function showSchedule(env, chatId, userId, data, day, { privateChat = false, notice = "", sourceMessageId, user: savedUser } = {}) {
+  const user = savedUser === undefined ? await getUser(env, userId) : savedUser;
   const group = findGroup(data, user?.group_name);
   if (!group) {
     return showAuxiliaryScreen(env, chatId, userId, privateChat, "Сначала выбери группу:", groupsKeyboard(data.groups), sourceMessageId);
@@ -466,8 +471,9 @@ async function showPrivateScreen(env, chatId, userId, view, user) {
   const savedMessageId = current?.schedule_message_id ?? null;
   const previousMessageId = savedMessageId ?? sourceMessageId;
 
-  // Telegram only accepts a reply keyboard or ForceReply on a new message.
-  const replace = notify || markup?.force_reply || (markup?.keyboard && current?.private_screen !== screen);
+  // Only auxiliary screens use editable text or inline markup.
+  const currentHasReplyMarkup = current?.private_screen && current.private_screen !== "auxiliary";
+  const replace = notify || currentHasReplyMarkup || markup?.force_reply || markup?.keyboard;
   let result;
   let messageId = previousMessageId;
   if (messageId && !replace) {
@@ -647,11 +653,20 @@ async function sendHelp(env, chatId, userId, privateChat) {
 async function loadSchedule(env, forceRefresh) {
   const scheduleUrl = env.SCHEDULE_URL;
   if (scheduleUrl && !scheduleUrl.includes("REPLACE_USERNAME")) {
+    const started = Date.now();
+    if (!forceRefresh && cachedSchedule?.url === scheduleUrl && cachedSchedule.expires > started) {
+      return cachedSchedule.data;
+    }
     try {
       const response = await fetch(scheduleUrl, forceRefresh ? { cache: "no-store" } : { cf: { cacheTtl: 300 } });
       if (response.ok) {
         const value = await response.json();
-        if (value && Array.isArray(value.groups) && value.lessons) return value;
+        if (value && Array.isArray(value.groups) && value.lessons) {
+          if (cachedSchedule?.url !== scheduleUrl || cachedSchedule.started <= started) {
+            cachedSchedule = { url: scheduleUrl, data: value, started, expires: Date.now() + SCHEDULE_MEMORY_CACHE_MS };
+          }
+          return value;
+        }
       }
     } catch (error) {
       console.error("schedule fetch error", error);
@@ -1592,7 +1607,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
       }
     }
 
-    if (!user.schedule_message_id || (user.private_screen && user.private_screen !== scheduleScreen(Boolean(user.notifications)))) continue;
+    if (!user.schedule_message_id || user.private_screen) continue;
 
     const text = formatSchedule(data, group, selected, timezone, checkedAt);
     try {
