@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T00:26:36.636575Z",
+  "generated_at": "2026-12-07T08:42:30.272602Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -1604,9 +1604,9 @@
           "change_from": ""
         },
         "3": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Плюснина С.Н.",
+          "subject": "География",
+          "room": "305/2",
+          "teacher": "Куковинец М.С.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -1981,7 +1981,7 @@
       "пкд1-23/3": {
         "3": {
           "subject": "Экологич.основы",
-          "room": "107",
+          "room": "",
           "teacher": "Колесникова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -4830,24 +4830,6 @@
           "change_from": ""
         }
       },
-      "ст1-25/1": {
-        "1": {
-          "subject": "Ин.яз в ПД",
-          "room": "33",
-          "teacher": "Ковтун Е.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "2": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Пелих С.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "ст1-25/4": {
         "1": {
           "subject": "Практика",
@@ -5938,6 +5920,24 @@
         "5": {
           "subject": "Физкультура",
           "room": "с.зал",
+          "teacher": "Пелих С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "ст1-25/1": {
+        "3": {
+          "subject": "Ин.яз в ПД",
+          "room": "",
+          "teacher": "Ковтун Е.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Физкультура",
+          "room": "",
           "teacher": "Пелих С.В.",
           "changed": false,
           "cancelled": false,
@@ -9385,7 +9385,7 @@
         },
         "2": {
           "subject": "Осн.бух.учета",
-          "room": "34",
+          "room": "",
           "teacher": "Саттарова В.Р",
           "changed": false,
           "cancelled": false,
@@ -9563,7 +9563,7 @@
       "пд1-26/5": {
         "2": {
           "subject": "География",
-          "room": "8",
+          "room": "",
           "teacher": "Колесникова Т.В.",
           "changed": false,
           "cancelled": false,
