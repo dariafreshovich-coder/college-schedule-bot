@@ -1296,6 +1296,7 @@ function mainKeyboard(notifications, selected) {
         { text: "▶", callback_data: `d:${adjacentDate(selected, 1)}` },
       ],
       [
+        { text: "🗓 Неделя", callback_data: "s:w" },
         { text: notifications ? "🔕 Выключить" : "🔔 Включить", callback_data: "m:n" },
         { text: "Ещё", callback_data: "m:s", style: "success" },
       ],
@@ -1306,7 +1307,6 @@ function mainKeyboard(notifications, selected) {
 function settingsKeyboard() {
   return {
     inline_keyboard: [
-      [{ text: "🗓 Расписание на неделю", callback_data: "s:w" }],
       [{ text: "👥 Сменить группу", callback_data: "s:g" }],
       [{ text: "📝 Заметили ошибку?", callback_data: "s:e" }],
       [{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }],
@@ -1329,7 +1329,7 @@ function weekKeyboard(timezone) {
   for (let index = 0; index < days.length; index += 2) {
     rows.push(days.slice(index, index + 2));
   }
-  rows.push([{ text: "⬅️ Назад", callback_data: "m:s" }]);
+  rows.push([{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }]);
   return { inline_keyboard: rows };
 }
 
