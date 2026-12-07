@@ -18,6 +18,7 @@ const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
 const ADMIN_REPLY_HINT = "Чтобы продолжить, ответь на это сообщение.";
 const TELEGRAM_TEXT_LIMIT = 4096;
 const TELEGRAM_CAPTION_LIMIT = 1024;
+const SCHEDULE_BACK_BUTTON = { text: "⬅️ Назад к расписанию", callback_data: "s:b" };
 let userColumnsReady = false;
 
 const BELL_SCHEDULES = {
@@ -414,14 +415,17 @@ async function handleAdminErrorReportReply(env, message, text) {
 }
 
 async function submitErrorReport(env, message, replyingToAdmin = false) {
+  const replyToReporter = (text) => sendMessage(
+    env, message.chat.id, text, { inline_keyboard: [[SCHEDULE_BACK_BUTTON]] },
+  );
   const screenshot = Boolean(message.photo?.length || message.document?.mime_type?.startsWith("image/"));
   const text = (screenshot ? message.caption || "" : message.text || "").trim();
   if (message.media_group_id) {
-    await sendMessage(env, message.chat.id, "Пришли, пожалуйста, один скриншот отдельно от альбома.");
+    await replyToReporter("Пришли, пожалуйста, один скриншот отдельно от альбома.");
     return;
   }
   if (!text && !screenshot) {
-    await sendMessage(env, message.chat.id, "Пришли текст жалобы или один скриншот в ответ на приглашение.");
+    await replyToReporter("Пришли текст жалобы или один скриншот в ответ на приглашение.");
     return;
   }
 
@@ -431,14 +435,14 @@ async function submitErrorReport(env, message, replyingToAdmin = false) {
   const lastReportAt = Date.parse(user?.last_error_report_at || "");
   if (Number.isFinite(lastReportAt) && Date.now() - lastReportAt < cooldownMs) {
     const minutesLeft = Math.ceil((cooldownMs - (Date.now() - lastReportAt)) / 60000);
-    await sendMessage(env, message.chat.id, `⏳ Повторно отправить жалобу можно через ${minutesLeft} мин.`);
+    await replyToReporter(`⏳ Повторно отправить жалобу можно через ${minutesLeft} мин.`);
     return;
   }
 
   const adminChatId = env.ERROR_REPORT_CHAT_ID;
   if (!adminChatId) {
     console.error("ERROR_REPORT_CHAT_ID is not configured");
-    await sendMessage(env, message.chat.id, "Сообщение подготовлено, но адрес администратора ещё не настроен.");
+    await replyToReporter("Сообщение подготовлено, но адрес администратора ещё не настроен.");
     return;
   }
 
@@ -458,7 +462,7 @@ async function submitErrorReport(env, message, replyingToAdmin = false) {
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
   const limit = screenshot ? TELEGRAM_CAPTION_LIMIT : TELEGRAM_TEXT_LIMIT;
   if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, ...context, "", detail, "", replyHint].join("\n").length > limit) {
-    await sendMessage(env, message.chat.id, screenshot
+    await replyToReporter(screenshot
       ? "Подпись слишком длинная. Пришли скриншот повторно с короткой подписью."
       : "Сообщение слишком длинное. Сократи описание ошибки.");
     return;
@@ -489,12 +493,12 @@ async function submitErrorReport(env, message, replyingToAdmin = false) {
     )
       .bind(userId, reportedAt)
       .run();
-    await sendMessage(env, message.chat.id, "✅ Спасибо! Сообщение об ошибке отправлено.");
+    await replyToReporter("✅ Спасибо! Сообщение об ошибке отправлено.");
     if (message.chat.type === "private" && message.message_id) {
       await deleteMessage(env, message.chat.id, message.message_id);
     }
   } else {
-    await sendMessage(env, message.chat.id, "Не удалось отправить сообщение об ошибке. Попробуй ещё раз позже.");
+    await replyToReporter("Не удалось отправить сообщение об ошибке. Попробуй ещё раз позже.");
   }
 }
 
@@ -1013,7 +1017,7 @@ function settingsKeyboard() {
     inline_keyboard: [
       [{ text: "👥 Сменить группу", callback_data: "s:g" }],
       [{ text: "📝 Заметили ошибку?", callback_data: "s:e" }],
-      [{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }],
+      [SCHEDULE_BACK_BUTTON],
     ],
   };
 }
