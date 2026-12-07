@@ -293,6 +293,17 @@ async function handleCallback(callback, env, ctx) {
     return;
   }
 
+  if (callbackData === "s:w") {
+    const text = "🗓 <b>Расписание на неделю</b>\nВыбери день:";
+    const markup = weekKeyboard(env.TIMEZONE || "Asia/Novokuznetsk");
+    if (privateChat) {
+      await showAuxiliaryScreen(env, chatId, userId, privateChat, text, markup, messageId);
+    } else {
+      await editMessage(env, chatId, messageId, text, markup);
+    }
+    return;
+  }
+
   if (callbackData === "s:e") {
     await startErrorReport(env, chatId, privateChat ? userId : null, messageId);
     return;
@@ -1295,11 +1306,31 @@ function mainKeyboard(notifications, selected) {
 function settingsKeyboard() {
   return {
     inline_keyboard: [
+      [{ text: "🗓 Расписание на неделю", callback_data: "s:w" }],
       [{ text: "👥 Сменить группу", callback_data: "s:g" }],
       [{ text: "📝 Заметили ошибку?", callback_data: "s:e" }],
       [{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }],
     ],
   };
+}
+
+function weekKeyboard(timezone) {
+  const today = localDate(0, timezone);
+  const daysSinceMonday = (today.weekday + 6) % 7;
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = dateFromIso(adjacentDate(today, index - daysSinceMonday));
+    const weekday = DAY_KEYS[date.weekday];
+    return {
+      text: `${weekday[0].toUpperCase()}${weekday.slice(1)} ${date.display.slice(0, 5)}`,
+      callback_data: `d:${date.iso}`,
+    };
+  });
+  const rows = [];
+  for (let index = 0; index < days.length; index += 2) {
+    rows.push(days.slice(index, index + 2));
+  }
+  rows.push([{ text: "⬅️ Назад", callback_data: "m:s" }]);
+  return { inline_keyboard: rows };
 }
 
 async function getUser(env, userId) {
