@@ -16,6 +16,17 @@ const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщ�
 const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
 const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
 const TELEGRAM_TEXT_LIMIT = 4096;
+const NAVIGATION = {
+  today: "Сейчас",
+  previous: "◀",
+  next: "▶",
+  enable: "🔔 Включить",
+  disable: "🔕 Выключить",
+  more: "Ещё",
+  group: "👥 Сменить группу",
+  report: "📝 Заметили ошибку?",
+  back: "⬅️ Назад к расписанию",
+};
 let userColumnsReady = false;
 
 const BELL_SCHEDULES = {
@@ -142,11 +153,23 @@ async function handleMessage(message, env) {
   const userId = message.from?.id ?? chatId;
   const text = (message.text || "").trim();
   const command = text.split(/\s+/, 1)[0].split("@")[0].toLowerCase();
+  const privateChat = message.chat.type === "private";
+  const navigation = privateChat && Object.values(NAVIGATION).includes(text);
 
   if (await handleAdminErrorReportReply(env, message)) return;
 
-  if (message.reply_to_message?.from?.is_bot && message.reply_to_message.text === ERROR_REPORT_PROMPT) {
+  if (!navigation && message.reply_to_message?.from?.is_bot && message.reply_to_message.text === ERROR_REPORT_PROMPT) {
     await submitErrorReport(env, message, text);
+    return;
+  }
+
+  if (navigation && text === NAVIGATION.more) {
+    await sendSettings(env, chatId, userId);
+    return;
+  }
+
+  if (navigation && text === NAVIGATION.report) {
+    await startErrorReport(env, chatId);
     return;
   }
 
@@ -162,14 +185,14 @@ async function handleMessage(message, env) {
     const user = await getUser(env, userId);
     const group = findGroup(data, user?.group_name);
     if (group) {
-      await showSchedule(env, chatId, userId, data, 0);
+      await showSchedule(env, chatId, userId, data, 0, { privateChat });
     } else {
       await sendMessage(env, chatId, "Привет! Напиши часть названия группы или выбери её из списка:", groupsKeyboard(data.groups));
     }
     return;
   }
 
-  if (command === "/group" || command === "/groups") {
+  if (command === "/group" || command === "/groups" || (navigation && text === NAVIGATION.group)) {
     await sendMessage(
       env,
       chatId,
@@ -179,22 +202,30 @@ async function handleMessage(message, env) {
     return;
   }
 
-  if (command === "/today" || command === "/refresh") {
-    await showSchedule(env, chatId, userId, data, 0);
+  if (command === "/today" || command === "/refresh" || (navigation && text === NAVIGATION.today)) {
+    await showSchedule(env, chatId, userId, data, 0, { privateChat });
     return;
   }
 
   if (command === "/tomorrow") {
-    await showSchedule(env, chatId, userId, data, 1);
+    await showSchedule(env, chatId, userId, data, 1, { privateChat });
     return;
   }
 
-  if (command === "/notify") {
-    const enabled = await toggleNotifications(env, userId);
-    const notice = enabled
-      ? "🔔 <b>Уведомления включены.</b>\nБуду присылать новые изменения по этой группе с 07:00 до 00:00."
-      : "🔕 <b>Уведомления выключены.</b>";
-    await showSchedule(env, chatId, userId, data, 0, notice);
+  if (navigation && [NAVIGATION.previous, NAVIGATION.next, NAVIGATION.back].includes(text)) {
+    const user = await getUser(env, userId);
+    const selected = savedScheduleDate(user, env.TIMEZONE || "Asia/Novokuznetsk");
+    const day = text === NAVIGATION.back
+      ? selected
+      : dateFromIso(adjacentDate(selected, text === NAVIGATION.previous ? -1 : 1));
+    await showSchedule(env, chatId, userId, data, day, { privateChat });
+    return;
+  }
+
+  if (command === "/notify" || (navigation && [NAVIGATION.enable, NAVIGATION.disable].includes(text))) {
+    const enabled = await toggleNotifications(env, userId, navigation ? text === NAVIGATION.enable : null);
+    const selected = navigation ? savedScheduleDate(await getUser(env, userId), env.TIMEZONE || "Asia/Novokuznetsk") : 0;
+    await showSchedule(env, chatId, userId, data, selected, { privateChat, notice: notificationNotice(enabled) });
     return;
   }
 
@@ -202,7 +233,7 @@ async function handleMessage(message, env) {
   if (typedGroup) {
     await setGroup(env, userId, typedGroup);
     const notice = `✅ <b>Группа сохранена: ${escapeHtml(typedGroup)}</b>`;
-    await showSchedule(env, chatId, userId, data, 0, notice);
+    await showSchedule(env, chatId, userId, data, 0, { privateChat, notice });
     return;
   }
 
@@ -222,6 +253,7 @@ async function handleCallback(callback, env) {
   const callbackId = callback.id;
   const chatId = callback.message?.chat?.id;
   const messageId = callback.message?.message_id;
+  const privateChat = callback.message?.chat?.type === "private";
   const userId = callback.from?.id;
   if (!chatId || !messageId || !userId) {
     await answerCallback(env, callbackId);
@@ -235,7 +267,12 @@ async function handleCallback(callback, env) {
   if (callbackData === "noop") return;
 
   if (callbackData === "m:s") {
-    await editMessage(env, chatId, messageId, "⚙️ <b>Дополнительно</b>", settingsKeyboard());
+    if (privateChat) {
+      const result = await sendSettings(env, chatId, userId);
+      if (result?.ok) await clearInlineKeyboard(env, chatId, messageId);
+    } else {
+      await editMessage(env, chatId, messageId, "⚙️ <b>Дополнительно</b>", settingsKeyboard());
+    }
     return;
   }
 
@@ -245,12 +282,13 @@ async function handleCallback(callback, env) {
   }
 
   if (callbackData === "s:e") {
-    await startErrorReport(env, chatId);
+    const result = await startErrorReport(env, chatId);
+    if (privateChat && result?.ok) await clearInlineKeyboard(env, chatId, messageId);
     return;
   }
 
   if (callbackData === "s:b") {
-    await editSavedSchedule(env, chatId, messageId, userId, data);
+    await editSavedSchedule(env, chatId, messageId, userId, data, "", privateChat);
     return;
   }
 
@@ -269,7 +307,7 @@ async function handleCallback(callback, env) {
     }
     await setGroup(env, userId, group);
     const notice = `✅ <b>Группа сохранена: ${escapeHtml(group)}</b>`;
-    await editSchedule(env, chatId, messageId, userId, data, 0, notice);
+    await editSchedule(env, chatId, messageId, userId, data, 0, notice, privateChat);
     return;
   }
 
@@ -277,7 +315,7 @@ async function handleCallback(callback, env) {
     const day = callbackData.slice(2);
     const selected = dateFromIso(day);
     if (selected || day === "0" || day === "1") {
-      await editSchedule(env, chatId, messageId, userId, data, selected || Number(day));
+      await editSchedule(env, chatId, messageId, userId, data, selected || Number(day), "", privateChat);
     }
     return;
   }
@@ -289,37 +327,55 @@ async function handleCallback(callback, env) {
 
   if (callbackData === "m:n") {
     const enabled = await toggleNotifications(env, userId);
-    const notice = enabled
-      ? "🔔 <b>Уведомления включены.</b>\nБуду присылать новые изменения по этой группе с 07:00 до 00:00."
-      : "🔕 <b>Уведомления выключены.</b>";
-    await editSavedSchedule(env, chatId, messageId, userId, data, notice);
+    const notice = notificationNotice(enabled);
+    await editSavedSchedule(env, chatId, messageId, userId, data, notice, privateChat);
     return;
   }
 
   if (callbackData === "m:r") {
     const freshData = await loadSchedule(env, true);
-    await editSchedule(env, chatId, messageId, userId, freshData, 0);
+    await editSchedule(env, chatId, messageId, userId, freshData, 0, "", privateChat);
   }
 }
 
-async function showSchedule(env, chatId, userId, data, offset, notice = "") {
+async function showSchedule(env, chatId, userId, data, day, { privateChat = false, notice = "" } = {}) {
   const user = await getUser(env, userId);
   const group = findGroup(data, user?.group_name);
   if (!group) {
-    await sendMessage(env, chatId, "Сначала выбери группу:", groupsKeyboard(data.groups));
-    return;
+    return sendMessage(env, chatId, "Сначала выбери группу:", groupsKeyboard(data.groups));
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
-  const selected = localDate(offset, timezone);
+  const selected = typeof day === "number" ? localDate(day, timezone) : day;
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
-  const result = await sendMessage(env, chatId, text, mainKeyboard(Boolean(user?.notifications), selected));
+  const keyboard = privateChat
+    ? scheduleReplyKeyboard(Boolean(user?.notifications))
+    : mainKeyboard(Boolean(user?.notifications), selected);
+  const result = await sendMessage(env, chatId, text, keyboard);
   if (result?.ok && result.result?.message_id) {
-    await saveScheduleMessage(env, userId, result.result.message_id, offset, selected.iso);
+    const offset = selected.iso === localDate(1, timezone).iso ? 1 : 0;
+    await saveScheduleMessage(env, userId, result.result.message_id, offset, selected.iso, privateChat);
   }
+  return result;
 }
 
-async function editSchedule(env, chatId, messageId, userId, data, day, notice = "") {
+function savedScheduleDate(user, timezone) {
+  const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
+  return dateFromIso(user?.schedule_selected_date) || localDate(offset, timezone);
+}
+
+function notificationNotice(enabled) {
+  return enabled
+    ? "🔔 <b>Уведомления включены.</b>\nБуду присылать новые изменения по этой группе с 07:00 до 00:00."
+    : "🔕 <b>Уведомления выключены.</b>";
+}
+
+async function editSchedule(env, chatId, messageId, userId, data, day, notice = "", privateChat = false) {
+  if (privateChat) {
+    const result = await showSchedule(env, chatId, userId, data, day, { privateChat, notice });
+    if (result?.ok) await clearInlineKeyboard(env, chatId, messageId);
+    return;
+  }
   const user = await getUser(env, userId);
   const group = findGroup(data, user?.group_name);
   if (!group) {
@@ -336,16 +392,20 @@ async function editSchedule(env, chatId, messageId, userId, data, day, notice = 
   }
 }
 
-async function editSavedSchedule(env, chatId, messageId, userId, data, notice = "") {
+async function editSavedSchedule(env, chatId, messageId, userId, data, notice = "", privateChat = false) {
   const user = await getUser(env, userId);
+  const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
+  const selected = savedScheduleDate(user, timezone);
+  if (privateChat) {
+    await editSchedule(env, chatId, messageId, userId, data, selected, notice, privateChat);
+    return;
+  }
   const group = findGroup(data, user?.group_name);
   if (!group) {
     await editMessage(env, chatId, messageId, "Сначала выбери группу:", groupsKeyboard(data.groups));
     return;
   }
-  const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
-  const selected = dateFromIso(user?.schedule_selected_date) || localDate(offset, timezone);
   const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString());
   const text = notice ? `${notice}\n\n${schedule}` : schedule;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
@@ -355,11 +415,17 @@ async function editSavedSchedule(env, chatId, messageId, userId, data, notice = 
 }
 
 async function startErrorReport(env, chatId) {
-  await sendMessage(env, chatId, ERROR_REPORT_PROMPT, {
+  return sendMessage(env, chatId, ERROR_REPORT_PROMPT, {
     force_reply: true,
     selective: true,
     input_field_placeholder: "Опишите ошибку",
   });
+}
+
+async function sendSettings(env, chatId, userId) {
+  const result = await sendMessage(env, chatId, "⚙️ <b>Дополнительно</b>", settingsReplyKeyboard());
+  if (result?.ok) await saveReplyKeyboardPreference(env, userId);
+  return result;
 }
 
 function isErrorReportAdminChat(env, chatId) {
@@ -417,25 +483,29 @@ async function submitErrorReport(env, message, text) {
     await sendMessage(env, message.chat.id, "Отправь жалобу в личном чате с ботом, чтобы получить ответ администратора.");
     return;
   }
+  const userId = String(message.from?.id ?? message.chat.id);
+  const replyToReporter = async (reply) => {
+    const result = await sendMessage(env, message.chat.id, reply, settingsReplyKeyboard());
+    if (result?.ok) await saveReplyKeyboardPreference(env, userId);
+  };
   if (!text) {
-    await sendMessage(env, message.chat.id, "Напиши, что именно работает неправильно, и отправь сообщение ещё раз.");
+    await replyToReporter("Напиши, что именно работает неправильно, и отправь сообщение ещё раз.");
     return;
   }
 
-  const userId = String(message.from?.id ?? message.chat.id);
   const user = await getUser(env, userId);
   const cooldownMs = 5 * 60 * 1000;
   const lastReportAt = Date.parse(user?.last_error_report_at || "");
   if (Number.isFinite(lastReportAt) && Date.now() - lastReportAt < cooldownMs) {
     const minutesLeft = Math.ceil((cooldownMs - (Date.now() - lastReportAt)) / 60000);
-    await sendMessage(env, message.chat.id, `⏳ Повторно отправить жалобу можно через ${minutesLeft} мин.`);
+    await replyToReporter(`⏳ Повторно отправить жалобу можно через ${minutesLeft} мин.`);
     return;
   }
 
   const adminChatId = String(env.ERROR_REPORT_CHAT_ID || "").trim();
   if (!adminChatId) {
     console.error("ERROR_REPORT_CHAT_ID is not configured");
-    await sendMessage(env, message.chat.id, "Сообщение подготовлено, но адрес администратора ещё не настроен.");
+    await replyToReporter("Сообщение подготовлено, но адрес администратора ещё не настроен.");
     return;
   }
 
@@ -444,7 +514,7 @@ async function submitErrorReport(env, message, text) {
   const attribution = `👤 ${sender} (${username})`;
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
   if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", text, "", replyHint].join("\n").length > TELEGRAM_TEXT_LIMIT) {
-    await sendMessage(env, message.chat.id, "Сообщение слишком длинное. Сократи описание ошибки и отправь его ещё раз.");
+    await replyToReporter("Сообщение слишком длинное. Сократи описание ошибки и отправь его ещё раз.");
     return;
   }
   const report = [
@@ -464,9 +534,9 @@ async function submitErrorReport(env, message, text) {
     )
       .bind(userId, reportedAt)
       .run();
-    await sendMessage(env, message.chat.id, "✅ Спасибо! Сообщение об ошибке отправлено.");
+    await replyToReporter("✅ Спасибо! Сообщение об ошибке отправлено.");
   } else {
-    await sendMessage(env, message.chat.id, "Не удалось отправить сообщение об ошибке. Попробуй ещё раз позже.");
+    await replyToReporter("Не удалось отправить сообщение об ошибке. Попробуй ещё раз позже.");
   }
 }
 
@@ -1039,6 +1109,25 @@ function settingsKeyboard() {
   };
 }
 
+function scheduleReplyKeyboard(notifications) {
+  return replyKeyboard([
+    [NAVIGATION.today, NAVIGATION.previous, NAVIGATION.next],
+    [notifications ? NAVIGATION.disable : NAVIGATION.enable, NAVIGATION.more],
+  ]);
+}
+
+function settingsReplyKeyboard() {
+  return replyKeyboard([[NAVIGATION.group], [NAVIGATION.report], [NAVIGATION.back]]);
+}
+
+function replyKeyboard(rows) {
+  return {
+    keyboard: rows.map((row) => row.map((text) => ({ text }))),
+    resize_keyboard: true,
+    is_persistent: true,
+  };
+}
+
 async function getUser(env, userId) {
   return env.DB.prepare("SELECT telegram_id, group_name, notifications, last_notification, schedule_message_id, schedule_offset, schedule_selected_date, last_error_report_at FROM users WHERE telegram_id = ?")
     .bind(String(userId))
@@ -1053,9 +1142,9 @@ async function setGroup(env, userId, group) {
     .run();
 }
 
-async function toggleNotifications(env, userId) {
+async function toggleNotifications(env, userId, enabled = null) {
   const current = await getUser(env, userId);
-  const next = current?.notifications ? 0 : 1;
+  const next = Number(enabled ?? !current?.notifications);
   await env.DB.prepare(
     "INSERT INTO users(telegram_id, group_name, notifications) VALUES (?, ?, ?) ON CONFLICT(telegram_id) DO UPDATE SET notifications = excluded.notifications",
   )
@@ -1071,6 +1160,7 @@ async function ensureUserScheduleColumns(env) {
     "ALTER TABLE users ADD COLUMN schedule_offset INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN schedule_selected_date TEXT",
     "ALTER TABLE users ADD COLUMN last_error_report_at TEXT",
+    "ALTER TABLE users ADD COLUMN persistent_navigation INTEGER NOT NULL DEFAULT 0",
   ];
   for (const sql of statements) {
     try {
@@ -1083,16 +1173,23 @@ async function ensureUserScheduleColumns(env) {
   userColumnsReady = true;
 }
 
-async function saveScheduleMessage(env, userId, messageId, offset, selectedDate) {
+async function saveScheduleMessage(env, userId, messageId, offset, selectedDate, persistentNavigation = null) {
   await env.DB.prepare(
-    "UPDATE users SET schedule_message_id = ?, schedule_offset = ?, schedule_selected_date = ? WHERE telegram_id = ?",
+    "UPDATE users SET schedule_message_id = ?, schedule_offset = ?, schedule_selected_date = ?, persistent_navigation = COALESCE(?, persistent_navigation) WHERE telegram_id = ?",
   )
     .bind(
       String(messageId),
       Number(offset) === 1 ? 1 : 0,
       selectedDate || null,
+      persistentNavigation === null ? null : Number(persistentNavigation),
       String(userId),
     )
+    .run();
+}
+
+async function saveReplyKeyboardPreference(env, userId) {
+  await env.DB.prepare("UPDATE users SET persistent_navigation = 1 WHERE telegram_id = ?")
+    .bind(String(userId))
     .run();
 }
 
@@ -1350,7 +1447,7 @@ function changedLessonsForDay(data, group, selected, events) {
 async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents) {
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const users = await env.DB.prepare(
-    "SELECT telegram_id, group_name, notifications, schedule_message_id, schedule_offset, schedule_selected_date FROM users WHERE group_name IS NOT NULL",
+    "SELECT telegram_id, group_name, notifications, schedule_message_id, schedule_offset, schedule_selected_date, persistent_navigation FROM users WHERE group_name IS NOT NULL",
   ).all();
   if (!users.results?.length) return new Set();
 
@@ -1384,7 +1481,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
           env,
           user.telegram_id,
           scheduleText,
-          mainKeyboard(true, selected),
+          user.persistent_navigation ? null : mainKeyboard(true, selected),
         );
       } catch (error) {
         console.error("schedule notification send error", error);
@@ -1415,7 +1512,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
         user.telegram_id,
         user.schedule_message_id,
         text,
-        mainKeyboard(Boolean(user.notifications), selected),
+        user.persistent_navigation ? null : mainKeyboard(Boolean(user.notifications), selected),
       );
       if (!result?.ok && result?.error_code === 400 && /message.*(not found|can't be edited|cannot be edited)/i.test(result.description || "")) {
         await env.DB.prepare("UPDATE users SET schedule_message_id = NULL WHERE telegram_id = ?")
@@ -1484,6 +1581,12 @@ async function editMessage(env, chatId, messageId, text, replyMarkup) {
   const payload = { chat_id: chatId, message_id: messageId, text, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
   return telegram(env, "editMessageText", payload);
+}
+
+async function clearInlineKeyboard(env, chatId, messageId) {
+  return telegram(env, "editMessageReplyMarkup", {
+    chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] },
+  });
 }
 
 async function deleteMessage(env, chatId, messageId) {
