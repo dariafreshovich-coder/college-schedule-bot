@@ -132,7 +132,7 @@ async function handleUpdate(update, env, ctx) {
   try {
     await ensureUserScheduleColumns(env);
     if (update.callback_query) {
-      await handleCallback(update.callback_query, env);
+      await handleCallback(update.callback_query, env, ctx);
       return;
     }
     if (update.message) {
@@ -166,6 +166,12 @@ async function handleMessage(message, env, ctx) {
     return;
   }
 
+  const knownUser = privateChat && !navigation && !command.startsWith("/") ? await getUser(env, userId) : undefined;
+  if (knownUser?.private_screen === "report") {
+    await submitErrorReport(env, message, text);
+    return;
+  }
+
   if (privateChat && (navigation || ["/start", "/help", "/group", "/groups", "/today", "/tomorrow", "/refresh", "/notify"].includes(command))) {
     ctx.waitUntil(deleteMessage(env, chatId, message.message_id));
   }
@@ -188,7 +194,7 @@ async function handleMessage(message, env, ctx) {
   const forceRefresh = command === "/refresh";
   const [data, user] = await Promise.all([
     loadSchedule(env, forceRefresh),
-    privateChat || command === "/start" ? getUser(env, userId) : undefined,
+    knownUser === undefined && (privateChat || command === "/start") ? getUser(env, userId) : knownUser,
   ]);
 
   if (command === "/start") {
@@ -259,7 +265,7 @@ async function handleMessage(message, env, ctx) {
   await showAuxiliaryScreen(env, chatId, userId, privateChat, "Не нашла такую группу. Напиши часть названия или введи /group.");
 }
 
-async function handleCallback(callback, env) {
+async function handleCallback(callback, env, ctx) {
   const callbackId = callback.id;
   const chatId = callback.message?.chat?.id;
   const messageId = callback.message?.message_id;
@@ -271,12 +277,8 @@ async function handleCallback(callback, env) {
   }
 
   const callbackData = callback.data || "";
-  if (callbackData === "noop") {
-    await answerCallback(env, callbackId);
-    return;
-  }
-
-  const [data] = await Promise.all([loadSchedule(env, false), answerCallback(env, callbackId)]);
+  ctx.waitUntil(answerCallback(env, callbackId));
+  if (callbackData === "noop") return;
 
   if (callbackData === "m:s") {
     if (privateChat) {
@@ -287,6 +289,13 @@ async function handleCallback(callback, env) {
     return;
   }
 
+  if (callbackData === "s:e") {
+    await startErrorReport(env, chatId, privateChat ? userId : null, messageId);
+    return;
+  }
+
+  const data = await loadSchedule(env, callbackData === "m:r");
+
   if (callbackData === "s:g" || callbackData === "m:g") {
     const text = "Напиши часть названия группы или выбери её из списка:";
     const keyboard = groupsKeyboard(data.groups);
@@ -295,11 +304,6 @@ async function handleCallback(callback, env) {
     } else {
       await editMessage(env, chatId, messageId, text, keyboard);
     }
-    return;
-  }
-
-  if (callbackData === "s:e") {
-    await startErrorReport(env, chatId, privateChat ? userId : null, messageId);
     return;
   }
 
@@ -355,8 +359,7 @@ async function handleCallback(callback, env) {
   }
 
   if (callbackData === "m:r") {
-    const freshData = await loadSchedule(env, true);
-    await editSchedule(env, chatId, messageId, userId, freshData, 0, "", privateChat);
+    await editSchedule(env, chatId, messageId, userId, data, 0, "", privateChat);
   }
 }
 
@@ -371,14 +374,15 @@ async function showSchedule(env, chatId, userId, data, day, { privateChat = fals
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const offset = selected.iso === localDate(1, timezone).iso ? 1 : 0;
+  const notifications = Boolean(user?.notifications);
+  const markup = mainKeyboard(notifications, selected);
   if (privateChat) {
-    const notifications = Boolean(user?.notifications);
     return showPrivateScreen(env, chatId, userId, {
-      screen: scheduleScreen(notifications), text, markup: scheduleReplyKeyboard(notifications),
+      screen: scheduleScreen(notifications), text, markup,
       sourceMessageId, selectedDate: selected.iso, offset,
     }, user);
   }
-  const result = await sendMessage(env, chatId, text, mainKeyboard(Boolean(user?.notifications), selected));
+  const result = await sendMessage(env, chatId, text, markup);
   if (result?.ok && result.result?.message_id) {
     await saveScheduleMessage(env, userId, result.result.message_id, offset, selected.iso);
   }
@@ -440,20 +444,21 @@ async function editSavedSchedule(env, chatId, messageId, userId, data, notice = 
 }
 
 async function startErrorReport(env, chatId, userId, sourceMessageId, notice = "") {
-  const markup = {
-    force_reply: true,
-    selective: true,
-    input_field_placeholder: "Опишите ошибку",
-  };
-  const text = notice ? `${ERROR_REPORT_PROMPT}\n\n${notice}` : ERROR_REPORT_PROMPT;
-  if (!userId) return sendMessage(env, chatId, text, markup);
+  if (!userId) {
+    return sendMessage(env, chatId, ERROR_REPORT_PROMPT, {
+      force_reply: true, selective: true, input_field_placeholder: "Опишите ошибку",
+    });
+  }
+  const prompt = "📝 Опиши ошибку одним сообщением.";
+  const text = notice ? `${prompt}\n\n${notice}` : prompt;
   return showPrivateScreen(env, chatId, userId, {
-    screen: "report", text, markup, sourceMessageId,
+    screen: "report", text, sourceMessageId,
+    markup: { inline_keyboard: [[{ text: "Отмена", callback_data: "m:s" }]] },
   });
 }
 
 function sendSettings(env, chatId, userId, sourceMessageId, text = "⚙️ <b>Дополнительно</b>") {
-  return showPrivateScreen(env, chatId, userId, { screen: "settings", text, markup: settingsReplyKeyboard(), sourceMessageId });
+  return showPrivateScreen(env, chatId, userId, { screen: "settings", text, markup: settingsKeyboard(), sourceMessageId });
 }
 
 function showAuxiliaryScreen(env, chatId, userId, privateChat, text, markup, sourceMessageId) {
@@ -471,13 +476,11 @@ async function showPrivateScreen(env, chatId, userId, view, user) {
   const savedMessageId = current?.schedule_message_id ?? null;
   const previousMessageId = savedMessageId ?? sourceMessageId;
 
-  // Only auxiliary screens use editable text or inline markup.
-  const currentHasReplyMarkup = current?.private_screen && current.private_screen !== "auxiliary";
-  const replace = notify || currentHasReplyMarkup || markup?.force_reply || markup?.keyboard;
+  const removeLegacyKeyboard = Boolean(current?.persistent_navigation);
   let result;
   let messageId = previousMessageId;
-  if (messageId && !replace) {
-    result = await editMessage(env, chatId, messageId, text, markup?.inline_keyboard ? markup : null);
+  if (messageId && !notify && !removeLegacyKeyboard) {
+    result = await editMessage(env, chatId, messageId, text, markup);
     if (isUnchangedMessage(result)) {
       result = { ok: true };
     }
@@ -490,30 +493,41 @@ async function showPrivateScreen(env, chatId, userId, view, user) {
     if (!result?.ok || !messageId) return result;
   }
 
+  let keyboardRemoval;
+  if (removeLegacyKeyboard) {
+    keyboardRemoval = await sendMessage(env, chatId, "Кнопки теперь под сообщением.", { remove_keyboard: true }, { disable_notification: true });
+  }
+  const keyboardRemovalId = keyboardRemoval?.result?.message_id;
+  const legacyKeyboard = Number(removeLegacyKeyboard && !keyboardRemoval?.ok);
   const save = env.DB.prepare(
     `INSERT INTO users(telegram_id, schedule_message_id, private_screen, persistent_navigation, schedule_offset, schedule_selected_date)
-     VALUES (?, ?, ?, 1, COALESCE(?, 0), ?)
+     VALUES (?, ?, ?, ?, COALESCE(?, 0), ?)
      ON CONFLICT(telegram_id) DO UPDATE SET
        schedule_message_id = excluded.schedule_message_id,
        private_screen = excluded.private_screen,
-       persistent_navigation = 1,
+       persistent_navigation = excluded.persistent_navigation,
        schedule_offset = CASE WHEN excluded.schedule_selected_date IS NULL THEN users.schedule_offset ELSE excluded.schedule_offset END,
        schedule_selected_date = COALESCE(excluded.schedule_selected_date, users.schedule_selected_date)
      WHERE users.schedule_message_id IS ? AND users.private_screen IS ?`,
-  ).bind(String(userId), String(messageId), screen, offset ?? null, selectedDate ?? null, savedMessageId, current?.private_screen ?? null);
+  ).bind(String(userId), String(messageId), screen, legacyKeyboard, offset ?? null, selectedDate ?? null, savedMessageId, current?.private_screen ?? null);
   let saved;
   try {
     saved = await save.run();
   } catch (error) {
     if (sent) await deleteMessage(env, chatId, messageId);
+    if (keyboardRemovalId) await deleteMessage(env, chatId, keyboardRemovalId);
     throw error;
   }
   if (!saved.meta.changes) {
     if (sent) await deleteMessage(env, chatId, messageId);
+    if (keyboardRemovalId) await deleteMessage(env, chatId, keyboardRemovalId);
     return null;
   }
-  if (sent && previousMessageId && String(previousMessageId) !== String(messageId)) {
-    await deleteMessage(env, chatId, previousMessageId);
+  const obsoleteMessage = sent && previousMessageId && String(previousMessageId) !== String(messageId) ? Number(previousMessageId) : null;
+  if (keyboardRemovalId && obsoleteMessage) {
+    await telegram(env, "deleteMessages", { chat_id: chatId, message_ids: [obsoleteMessage, keyboardRemovalId] });
+  } else if (keyboardRemovalId || obsoleteMessage) {
+    await deleteMessage(env, chatId, keyboardRemovalId || obsoleteMessage);
   }
   return result;
 }
@@ -1215,27 +1229,8 @@ function settingsKeyboard() {
   };
 }
 
-function scheduleReplyKeyboard(notifications) {
-  return replyKeyboard([
-    [NAVIGATION.today, NAVIGATION.previous, NAVIGATION.next],
-    [notifications ? NAVIGATION.disable : NAVIGATION.enable, NAVIGATION.more],
-  ]);
-}
-
-function settingsReplyKeyboard() {
-  return replyKeyboard([[NAVIGATION.group], [NAVIGATION.report], [NAVIGATION.back]]);
-}
-
-function replyKeyboard(rows) {
-  return {
-    keyboard: rows.map((row) => row.map((text) => ({ text }))),
-    resize_keyboard: true,
-    is_persistent: true,
-  };
-}
-
 async function getUser(env, userId) {
-  return env.DB.prepare("SELECT telegram_id, group_name, notifications, last_notification, schedule_message_id, schedule_offset, schedule_selected_date, last_error_report_at, private_screen FROM users WHERE telegram_id = ?")
+  return env.DB.prepare("SELECT telegram_id, group_name, notifications, last_notification, schedule_message_id, schedule_offset, schedule_selected_date, last_error_report_at, private_screen, persistent_navigation FROM users WHERE telegram_id = ?")
     .bind(String(userId))
     .first();
 }
@@ -1575,11 +1570,12 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
     const changedPairs = changedLessonsForDay(data, group, selected, relevantEvents);
     if (changedPairs.size) {
       const scheduleText = formatSchedule(data, group, selected, timezone, checkedAt, changedPairs);
+      const privateScreen = user.persistent_navigation || user.private_screen;
       let result = null;
       try {
-        if (user.persistent_navigation) {
+        if (privateScreen) {
           result = await showPrivateScreen(env, user.telegram_id, user.telegram_id, {
-            screen: scheduleScreen(true), text: scheduleText, markup: scheduleReplyKeyboard(true),
+            screen: scheduleScreen(true), text: scheduleText, markup: mainKeyboard(true, selected),
             notify: true, selectedDate: selected.iso, offset,
           }, user);
         } else {
@@ -1593,7 +1589,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
         // Mark the event for this check immediately after Telegram accepted the message.
         // A later DB/delete error must not make the same notification repeat next time.
         for (const event of relevantEvents) sentKeys.add(event.event_key);
-        if (!user.persistent_navigation) {
+        if (!privateScreen) {
           try {
             await saveScheduleMessage(env, user.telegram_id, result.result.message_id, offset, selected.iso);
             if (user.schedule_message_id) {
@@ -1607,7 +1603,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
       }
     }
 
-    if (!user.schedule_message_id || user.private_screen) continue;
+    if (!user.schedule_message_id || user.persistent_navigation || (user.private_screen && user.private_screen !== scheduleScreen(Boolean(user.notifications)))) continue;
 
     const text = formatSchedule(data, group, selected, timezone, checkedAt);
     try {
@@ -1616,7 +1612,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
         user.telegram_id,
         user.schedule_message_id,
         text,
-        user.persistent_navigation ? null : mainKeyboard(Boolean(user.notifications), selected),
+        mainKeyboard(Boolean(user.notifications), selected),
       );
       if (result?.error_code === 400 && /message.*not found/i.test(result.description || "")) {
         await env.DB.prepare("UPDATE users SET schedule_message_id = NULL WHERE telegram_id = ? AND schedule_message_id = ?")
