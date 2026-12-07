@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
   schedule_offset INTEGER NOT NULL DEFAULT 0,
   schedule_selected_date TEXT,
   last_error_report_at TEXT,
-  persistent_navigation INTEGER NOT NULL DEFAULT 0
+  persistent_navigation INTEGER NOT NULL DEFAULT 0,
+  private_screen TEXT
 );
 
 CREATE TABLE IF NOT EXISTS schedule_event_baseline (
