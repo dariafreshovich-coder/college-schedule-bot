@@ -13,6 +13,11 @@ const DAY_NAMES = [
 const PAGE_SIZE = 10;
 const SEARCH_RESULT_LIMIT = 20;
 const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщением и отправь его ответом на это сообщение.";
+const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
+const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
+const ADMIN_REPLY_HINT = "Чтобы продолжить, ответь на это сообщение.";
+const TELEGRAM_TEXT_LIMIT = 4096;
+const TELEGRAM_CAPTION_LIMIT = 1024;
 let userColumnsReady = false;
 
 const BELL_SCHEDULES = {
@@ -142,8 +147,11 @@ async function handleMessage(message, env) {
 
   if (await handleAdminErrorReportReply(env, message, text)) return;
 
-  if (message.reply_to_message?.from?.is_bot && message.reply_to_message.text === ERROR_REPORT_PROMPT) {
-    await submitErrorReport(env, message, text);
+  const quotedMessage = message.reply_to_message;
+  const quotedText = quotedMessage?.from?.is_bot ? quotedMessage.text : "";
+  const replyingToAdmin = message.chat.type === "private" && quotedText?.startsWith(`${ADMIN_REPLY_TITLE}\n\n`);
+  if (replyingToAdmin || quotedText?.startsWith(ERROR_REPORT_PROMPT)) {
+    await submitErrorReport(env, message);
     return;
   }
 
@@ -349,7 +357,8 @@ async function editSavedSchedule(env, chatId, messageId, userId, data) {
 }
 
 async function startErrorReport(env, chatId) {
-  await sendMessage(env, chatId, ERROR_REPORT_PROMPT, {
+  const prompt = `${ERROR_REPORT_PROMPT}\n\nМожно прикрепить один скриншот как фото или файл.`;
+  await sendMessage(env, chatId, prompt, {
     force_reply: true,
     selective: true,
     input_field_placeholder: "Опишите ошибку",
@@ -361,29 +370,38 @@ function isErrorReportAdminChat(env, chatId) {
   return Boolean(adminChatId) && String(chatId) === adminChatId;
 }
 
-function extractErrorReportUserId(message) {
-  const reportText = String(message?.reply_to_message?.text || "");
-  const match = reportText.match(/(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(?:<code>)?(-?\d+)(?:<\/code>)?/i);
+function extractErrorReportUserId(reportText) {
+  const [title, , id] = reportText.split(/\r?\n/, 3);
+  if (title !== ERROR_REPORT_TITLE) return null;
+  const match = id?.match(/^(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(?:<code>)?(-?\d+)(?:<\/code>)?\s*$/iu);
   return match?.[1] || null;
 }
 
 async function handleAdminErrorReportReply(env, message, text) {
   if (!isErrorReportAdminChat(env, message.chat?.id)) return false;
-  if (!message.reply_to_message?.from?.is_bot) return false;
+  const report = message.reply_to_message;
+  if (!report?.from?.is_bot) return false;
 
-  const userId = extractErrorReportUserId(message);
+  const userId = extractErrorReportUserId(report.text || report.caption || "");
   if (!userId) return false;
   if (!text) {
     await sendMessage(env, message.chat.id, "Напиши текст ответа и отправь его ответом на сообщение об ошибке.");
     return true;
   }
+  if ([ADMIN_REPLY_TITLE, text, ADMIN_REPLY_HINT].join("\n\n").length > TELEGRAM_TEXT_LIMIT) {
+    await sendMessage(env, message.chat.id, "Ответ слишком длинный. Сократи его или разбей на несколько сообщений.");
+    return true;
+  }
 
+  const replyStartedAt = new Date().toISOString();
   const result = await sendMessage(
     env,
     userId,
-    `💬 <b>Ответ администратора</b>\n\n${escapeHtml(text)}`,
+    `<b>${ADMIN_REPLY_TITLE}</b>\n\n${escapeHtml(text)}\n\n${ADMIN_REPLY_HINT}`,
   );
   if (result?.ok) {
+    await env.DB.prepare("UPDATE users SET last_error_report_at = NULL WHERE telegram_id = ? AND last_error_report_at <= ?")
+      .bind(userId, replyStartedAt).run();
     await sendMessage(env, message.chat.id, "✅ Ответ отправлен пользователю.");
   } else {
     await sendMessage(
@@ -395,9 +413,15 @@ async function handleAdminErrorReportReply(env, message, text) {
   return true;
 }
 
-async function submitErrorReport(env, message, text) {
-  if (!text) {
-    await sendMessage(env, message.chat.id, "Напиши, что именно работает неправильно, и отправь сообщение ещё раз.");
+async function submitErrorReport(env, message) {
+  const screenshot = Boolean(message.photo?.length || message.document?.mime_type?.startsWith("image/"));
+  const text = (screenshot ? message.caption || "" : message.text || "").trim();
+  if (message.media_group_id) {
+    await sendMessage(env, message.chat.id, "Пришли, пожалуйста, один скриншот отдельно от альбома.");
+    return;
+  }
+  if (!text && !screenshot) {
+    await sendMessage(env, message.chat.id, "Пришли текст жалобы или один скриншот в ответ на приглашение.");
     return;
   }
 
@@ -418,18 +442,36 @@ async function submitErrorReport(env, message, text) {
     return;
   }
 
-  const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ") || "пользователь";
+  const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "пользователь";
   const username = message.from?.username ? `@${message.from.username}` : "без username";
+  const attribution = `👤 ${sender} (${username})`;
+  const detail = text || "Скриншот без подписи.";
+  const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
+  const limit = screenshot ? TELEGRAM_CAPTION_LIMIT : TELEGRAM_TEXT_LIMIT;
+  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", detail, "", replyHint].join("\n").length > limit) {
+    await sendMessage(env, message.chat.id, screenshot
+      ? "Подпись слишком длинная. Пришли скриншот повторно с короткой подписью."
+      : "Сообщение слишком длинное. Сократи описание ошибки.");
+    return;
+  }
   const report = [
     "🆘 <b>Сообщение об ошибке</b>",
-    `👤 ${escapeHtml(sender)} (${escapeHtml(username)})`,
-    `🆔 <code>${escapeHtml(message.from?.id ?? message.chat.id)}</code>`,
+    escapeHtml(attribution),
+    `🆔 <code>${escapeHtml(userId)}</code>`,
     "",
-    escapeHtml(text),
+    escapeHtml(detail),
     "",
-    "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.",
+    replyHint,
   ].join("\n");
-  const result = await sendMessage(env, adminChatId, report);
+  const result = screenshot
+    ? await telegram(env, "copyMessage", {
+      chat_id: adminChatId,
+      from_chat_id: message.chat.id,
+      message_id: message.message_id,
+      caption: report,
+      parse_mode: "HTML",
+    })
+    : await sendMessage(env, adminChatId, report);
   if (result?.ok) {
     const reportedAt = new Date().toISOString();
     await env.DB.prepare(
