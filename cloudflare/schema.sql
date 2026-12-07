@@ -11,6 +11,13 @@ CREATE TABLE IF NOT EXISTS users (
   private_screen TEXT
 );
 
+CREATE TABLE IF NOT EXISTS error_report_messages (
+  chat_id TEXT NOT NULL,
+  message_id INTEGER NOT NULL,
+  sent_at INTEGER NOT NULL,
+  PRIMARY KEY(chat_id, message_id)
+);
+
 CREATE TABLE IF NOT EXISTS schedule_event_baseline (
   snapshot_key TEXT PRIMARY KEY,
   kind TEXT NOT NULL,

@@ -457,8 +457,8 @@ async function startErrorReport(env, chatId, userId, sourceMessageId, notice = "
   });
 }
 
-function sendSettings(env, chatId, userId, sourceMessageId, text = "⚙️ <b>Дополнительно</b>") {
-  return showPrivateScreen(env, chatId, userId, { screen: "settings", text, markup: settingsKeyboard(), sourceMessageId });
+function sendSettings(env, chatId, userId, sourceMessageId, text = "⚙️ <b>Дополнительно</b>", finishedReport = false) {
+  return showPrivateScreen(env, chatId, userId, { screen: "settings", text, markup: settingsKeyboard(), sourceMessageId, finishedReport });
 }
 
 function showAuxiliaryScreen(env, chatId, userId, privateChat, text, markup, sourceMessageId) {
@@ -471,10 +471,15 @@ function scheduleScreen(notifications) {
 }
 
 async function showPrivateScreen(env, chatId, userId, view, user) {
-  const { screen, text, markup, sourceMessageId, selectedDate, offset, notify } = view;
+  const { screen, text, markup, sourceMessageId, selectedDate, offset, notify, finishedReport } = view;
   const current = user === undefined ? await getUser(env, userId) : user;
   const savedMessageId = current?.schedule_message_id ?? null;
   const previousMessageId = savedMessageId ?? sourceMessageId;
+  const exitsReport = screen !== "report" && (finishedReport || current?.private_screen === "report");
+  const reportCutoff = exitsReport
+    ? (await env.DB.prepare("SELECT MAX(message_id) AS message_id FROM error_report_messages WHERE chat_id = ?")
+      .bind(String(chatId)).first())?.message_id
+    : null;
 
   const removeLegacyKeyboard = Boolean(current?.persistent_navigation);
   let result;
@@ -529,7 +534,31 @@ async function showPrivateScreen(env, chatId, userId, view, user) {
   } else if (keyboardRemovalId || obsoleteMessage) {
     await deleteMessage(env, chatId, keyboardRemovalId || obsoleteMessage);
   }
+  if (reportCutoff != null) {
+    await clearReportMessages(env, chatId, reportCutoff);
+  }
   return result;
+}
+
+async function clearReportMessages(env, chatId, cutoff) {
+  const key = String(chatId);
+  const expiredBefore = Math.floor(Date.now() / 1000) - 48 * 60 * 60;
+  await env.DB.prepare("DELETE FROM error_report_messages WHERE chat_id = ? AND message_id <= ? AND sent_at <= ?")
+    .bind(key, cutoff, expiredBefore).run();
+  while (true) {
+    const { results } = await env.DB.prepare(
+      "SELECT message_id FROM error_report_messages WHERE chat_id = ? AND message_id <= ? ORDER BY message_id LIMIT 99",
+    ).bind(key, cutoff).all();
+    if (!results.length) return;
+    const ids = results.map(({ message_id }) => message_id);
+    const deleted = await telegram(env, "deleteMessages", { chat_id: chatId, message_ids: ids });
+    if (!deleted?.ok) return;
+    const placeholders = ids.map(() => "?").join(", ");
+    await env.DB.prepare(
+      `DELETE FROM error_report_messages WHERE chat_id = ? AND message_id IN (${placeholders})`,
+    ).bind(key, ...ids).run();
+    if (ids.length < 99) return;
+  }
 }
 
 function cannotEditMessage(result) {
@@ -596,7 +625,12 @@ async function submitErrorReport(env, message, text) {
     return;
   }
   const userId = String(message.from?.id ?? message.chat.id);
-  const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, message.reply_to_message?.message_id, reply);
+  if (message.message_id) {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO error_report_messages(chat_id, message_id, sent_at) VALUES (?, ?, ?)",
+    ).bind(String(message.chat.id), message.message_id, message.date ?? Math.floor(Date.now() / 1000)).run();
+  }
+  const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, message.reply_to_message?.message_id, reply, true);
   if (!text) {
     await startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, "Нужно написать текст жалобы.");
     return;
@@ -1272,6 +1306,14 @@ async function ensureUserScheduleColumns(env) {
       if (!message.includes("duplicate column")) throw error;
     }
   }
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS error_report_messages (
+      chat_id TEXT NOT NULL,
+      message_id INTEGER NOT NULL,
+      sent_at INTEGER NOT NULL,
+      PRIMARY KEY(chat_id, message_id)
+    )
+  `).run();
   userColumnsReady = true;
 }
 
