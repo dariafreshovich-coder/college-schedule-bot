@@ -151,7 +151,7 @@ async function handleMessage(message, env) {
   const quotedText = quotedMessage?.from?.is_bot ? quotedMessage.text : "";
   const replyingToAdmin = message.chat.type === "private" && quotedText?.startsWith(`${ADMIN_REPLY_TITLE}\n\n`);
   if (replyingToAdmin || quotedText?.startsWith(ERROR_REPORT_PROMPT)) {
-    await submitErrorReport(env, message);
+    await submitErrorReport(env, message, replyingToAdmin);
     return;
   }
 
@@ -413,7 +413,7 @@ async function handleAdminErrorReportReply(env, message, text) {
   return true;
 }
 
-async function submitErrorReport(env, message) {
+async function submitErrorReport(env, message, replyingToAdmin = false) {
   const screenshot = Boolean(message.photo?.length || message.document?.mime_type?.startsWith("image/"));
   const text = (screenshot ? message.caption || "" : message.text || "").trim();
   if (message.media_group_id) {
@@ -445,10 +445,19 @@ async function submitErrorReport(env, message) {
   const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "пользователь";
   const username = message.from?.username ? `@${message.from.username}` : "без username";
   const attribution = `👤 ${sender} (${username})`;
+  const sentAt = (message.date ?? Math.floor(Date.now() / 1000)) * 1000;
+  const group = user?.group_name?.replace(/\s+/g, " ").trim() || "не выбрана";
+  const scheduleDate = dateFromIso(user?.schedule_selected_date);
+  const context = [
+    `👥 Группа: ${group}`,
+    ...(scheduleDate ? [`📅 Открыто расписание на ${scheduleDate.display}`] : []),
+    `🕒 Отправлено: ${formatGeneratedAt(sentAt, env.TIMEZONE || "Asia/Novokuznetsk")}`,
+    ...(replyingToAdmin ? ["↪️ Ответ на сообщение администратора"] : []),
+  ];
   const detail = text || "Скриншот без подписи.";
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
   const limit = screenshot ? TELEGRAM_CAPTION_LIMIT : TELEGRAM_TEXT_LIMIT;
-  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", detail, "", replyHint].join("\n").length > limit) {
+  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, ...context, "", detail, "", replyHint].join("\n").length > limit) {
     await sendMessage(env, message.chat.id, screenshot
       ? "Подпись слишком длинная. Пришли скриншот повторно с короткой подписью."
       : "Сообщение слишком длинное. Сократи описание ошибки.");
@@ -458,6 +467,7 @@ async function submitErrorReport(env, message) {
     "🆘 <b>Сообщение об ошибке</b>",
     escapeHtml(attribution),
     `🆔 <code>${escapeHtml(userId)}</code>`,
+    ...context.map(escapeHtml),
     "",
     escapeHtml(detail),
     "",
