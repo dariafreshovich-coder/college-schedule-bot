@@ -450,7 +450,7 @@ async function startErrorReport(env, chatId, userId, sourceMessageId, notice = "
       force_reply: true, selective: true, input_field_placeholder: "Опишите ошибку",
     });
   }
-  const prompt = "📝 Опиши ошибку одним сообщением или пришли один скриншот. Группу, дату и номер пары можно указать в подписи.";
+  const prompt = "📝 Опиши ошибку одним сообщением или пришли один скриншот. Если знаешь номер пары, укажи его.";
   const text = notice ? `${prompt}\n\n${notice}` : prompt;
   return showPrivateScreen(env, chatId, userId, {
     screen: "report", text, sourceMessageId,
@@ -628,10 +628,11 @@ async function submitErrorReport(env, message) {
     return;
   }
   const userId = String(message.from?.id ?? message.chat.id);
+  const sentAt = message.date ?? Math.floor(Date.now() / 1000);
   if (message.message_id) {
     await env.DB.prepare(
       "INSERT OR IGNORE INTO error_report_messages(chat_id, message_id, sent_at) VALUES (?, ?, ?)",
-    ).bind(String(message.chat.id), message.message_id, message.date ?? Math.floor(Date.now() / 1000)).run();
+    ).bind(String(message.chat.id), message.message_id, sentAt).run();
   }
   const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, message.reply_to_message?.message_id, reply, true);
   const retryReport = (notice) => startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, notice);
@@ -665,10 +666,17 @@ async function submitErrorReport(env, message) {
   const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "пользователь";
   const username = message.from?.username ? `@${message.from.username}` : "без username";
   const attribution = `👤 ${sender} (${username})`;
+  const group = user?.group_name?.replace(/\s+/g, " ").trim() || "не выбрана";
+  const scheduleDate = dateFromIso(user?.schedule_selected_date);
+  const context = [
+    `👥 Группа: ${group}`,
+    ...(scheduleDate ? [`📅 Открыто расписание на ${scheduleDate.display}`] : []),
+    `🕒 Отправлено: ${formatGeneratedAt(sentAt * 1000, env.TIMEZONE || "Asia/Novokuznetsk")}`,
+  ];
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
   const detail = text || "Скриншот без подписи.";
   const limit = screenshot ? TELEGRAM_CAPTION_LIMIT : TELEGRAM_TEXT_LIMIT;
-  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", detail, "", replyHint].join("\n").length > limit) {
+  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, ...context, "", detail, "", replyHint].join("\n").length > limit) {
     await retryReport(screenshot
       ? "Подпись слишком длинная. Пришли скриншот повторно с короткой подписью."
       : "Сообщение слишком длинное. Сократи описание ошибки.");
@@ -678,6 +686,7 @@ async function submitErrorReport(env, message) {
     `<b>${ERROR_REPORT_TITLE}</b>`,
     escapeHtml(attribution),
     `🆔 <code>${userId}</code>`,
+    ...context.map(escapeHtml),
     "",
     `<blockquote>${escapeHtml(detail)}</blockquote>`,
     "",
