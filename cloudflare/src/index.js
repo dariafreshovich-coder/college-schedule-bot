@@ -15,6 +15,7 @@ const SEARCH_RESULT_LIMIT = 20;
 const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщением и отправь его ответом на это сообщение.";
 const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
 const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
+const ADMIN_REPLY_HINT = "Чтобы продолжить, ответь на это сообщение.";
 const TELEGRAM_TEXT_LIMIT = 4096;
 const TELEGRAM_CAPTION_LIMIT = 1024;
 const SCHEDULE_MEMORY_CACHE_MS = 30_000;
@@ -161,9 +162,11 @@ async function handleMessage(message, env, ctx) {
 
   if (await handleAdminErrorReportReply(env, message)) return;
 
-  const prompt = message.reply_to_message?.text;
-  if (!navigation && message.reply_to_message?.from?.is_bot && prompt?.startsWith(ERROR_REPORT_PROMPT)) {
-    await submitErrorReport(env, message);
+  const quotedMessage = message.reply_to_message;
+  const quotedText = quotedMessage?.from?.is_bot ? quotedMessage.text : "";
+  const replyingToAdmin = privateChat && quotedText?.startsWith(`${ADMIN_REPLY_TITLE}\n\n`);
+  if (replyingToAdmin || (!navigation && quotedText?.startsWith(ERROR_REPORT_PROMPT))) {
+    await submitErrorReport(env, message, replyingToAdmin);
     return;
   }
 
@@ -606,12 +609,15 @@ async function handleAdminErrorReportReply(env, message) {
     await replyToAdmin("Напиши текст ответа на сообщение об ошибке.");
     return true;
   }
-  if (text.length + ADMIN_REPLY_TITLE.length + 2 > TELEGRAM_TEXT_LIMIT) {
+  if ([ADMIN_REPLY_TITLE, text, ADMIN_REPLY_HINT].join("\n\n").length > TELEGRAM_TEXT_LIMIT) {
     await replyToAdmin("❌ Ответ слишком длинный. Сократи его или отправь несколькими ответами на жалобу.");
     return true;
   }
-  const result = await sendMessage(env, userId, `<b>${ADMIN_REPLY_TITLE}</b>\n\n${escapeHtml(text)}`);
+  const replyStartedAt = new Date().toISOString();
+  const result = await sendMessage(env, userId, `<b>${ADMIN_REPLY_TITLE}</b>\n\n${escapeHtml(text)}\n\n${ADMIN_REPLY_HINT}`);
   if (result?.ok) {
+    await env.DB.prepare("UPDATE users SET last_error_report_at = NULL WHERE telegram_id = ? AND last_error_report_at <= ?")
+      .bind(userId, replyStartedAt).run();
     await replyToAdmin("✅ Ответ отправлен пользователю.");
   } else {
     const detail = result.retryAfter
@@ -622,7 +628,7 @@ async function handleAdminErrorReportReply(env, message) {
   return true;
 }
 
-async function submitErrorReport(env, message) {
+async function submitErrorReport(env, message, replyingToAdmin = false) {
   if (message.chat.type !== "private") {
     await sendMessage(env, message.chat.id, "Отправь жалобу в личном чате с ботом, чтобы получить ответ администратора.");
     return;
@@ -634,8 +640,9 @@ async function submitErrorReport(env, message) {
       "INSERT OR IGNORE INTO error_report_messages(chat_id, message_id, sent_at) VALUES (?, ?, ?)",
     ).bind(String(message.chat.id), message.message_id, sentAt).run();
   }
-  const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, message.reply_to_message?.message_id, reply, true);
-  const retryReport = (notice) => startErrorReport(env, message.chat.id, userId, message.reply_to_message?.message_id, notice);
+  const sourceMessageId = replyingToAdmin ? undefined : message.reply_to_message?.message_id;
+  const replyToReporter = (reply) => sendSettings(env, message.chat.id, userId, sourceMessageId, reply, true);
+  const retryReport = (notice) => startErrorReport(env, message.chat.id, userId, sourceMessageId, notice);
   const screenshot = Boolean(message.photo?.length || message.document?.mime_type?.startsWith("image/"));
   const text = (screenshot ? message.caption || "" : message.text || "").trim();
   if (message.media_group_id) {
@@ -672,6 +679,7 @@ async function submitErrorReport(env, message) {
     `👥 Группа: ${group}`,
     ...(scheduleDate ? [`📅 Открыто расписание на ${scheduleDate.display}`] : []),
     `🕒 Отправлено: ${formatGeneratedAt(sentAt * 1000, env.TIMEZONE || "Asia/Novokuznetsk")}`,
+    ...(replyingToAdmin ? ["↪️ Ответ на сообщение администратора"] : []),
   ];
   const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
   const detail = text || "Скриншот без подписи.";
