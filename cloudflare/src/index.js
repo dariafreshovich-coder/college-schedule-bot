@@ -140,6 +140,8 @@ async function handleMessage(message, env) {
   const text = (message.text || "").trim();
   const command = text.split(/\s+/, 1)[0].split("@")[0].toLowerCase();
 
+  if (await handleAdminErrorReportReply(env, message, text)) return;
+
   if (message.reply_to_message?.from?.is_bot && message.reply_to_message.text === ERROR_REPORT_PROMPT) {
     await submitErrorReport(env, message, text);
     return;
@@ -354,6 +356,45 @@ async function startErrorReport(env, chatId) {
   });
 }
 
+function isErrorReportAdminChat(env, chatId) {
+  const adminChatId = String(env.ERROR_REPORT_CHAT_ID || "").trim();
+  return Boolean(adminChatId) && String(chatId) === adminChatId;
+}
+
+function extractErrorReportUserId(message) {
+  const reportText = String(message?.reply_to_message?.text || "");
+  const match = reportText.match(/(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(?:<code>)?(-?\d+)(?:<\/code>)?/i);
+  return match?.[1] || null;
+}
+
+async function handleAdminErrorReportReply(env, message, text) {
+  if (!isErrorReportAdminChat(env, message.chat?.id)) return false;
+  if (!message.reply_to_message?.from?.is_bot) return false;
+
+  const userId = extractErrorReportUserId(message);
+  if (!userId) return false;
+  if (!text) {
+    await sendMessage(env, message.chat.id, "Напиши текст ответа и отправь его ответом на сообщение об ошибке.");
+    return true;
+  }
+
+  const result = await sendMessage(
+    env,
+    userId,
+    `💬 <b>Ответ администратора</b>\n\n${escapeHtml(text)}`,
+  );
+  if (result?.ok) {
+    await sendMessage(env, message.chat.id, "✅ Ответ отправлен пользователю.");
+  } else {
+    await sendMessage(
+      env,
+      message.chat.id,
+      "❌ Не удалось отправить ответ пользователю. Возможно, он заблокировал бота.",
+    );
+  }
+  return true;
+}
+
 async function submitErrorReport(env, message, text) {
   if (!text) {
     await sendMessage(env, message.chat.id, "Напиши, что именно работает неправильно, и отправь сообщение ещё раз.");
@@ -385,6 +426,8 @@ async function submitErrorReport(env, message, text) {
     `🆔 <code>${escapeHtml(message.from?.id ?? message.chat.id)}</code>`,
     "",
     escapeHtml(text),
+    "",
+    "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.",
   ].join("\n");
   const result = await sendMessage(env, adminChatId, report);
   if (result?.ok) {
