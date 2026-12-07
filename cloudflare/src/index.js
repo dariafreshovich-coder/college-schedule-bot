@@ -490,6 +490,9 @@ async function submitErrorReport(env, message, replyingToAdmin = false) {
       .bind(userId, reportedAt)
       .run();
     await sendMessage(env, message.chat.id, "✅ Спасибо! Сообщение об ошибке отправлено.");
+    if (message.chat.type === "private" && message.message_id) {
+      await deleteMessage(env, message.chat.id, message.message_id);
+    }
   } else {
     await sendMessage(env, message.chat.id, "Не удалось отправить сообщение об ошибке. Попробуй ещё раз позже.");
   }
