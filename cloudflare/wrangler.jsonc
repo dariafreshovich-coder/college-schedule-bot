@@ -24,5 +24,23 @@
       "enabled": true,
       "invocation_logs": true
     }
+  },
+  "env": {
+    "staging": {
+      "name": "college-schedule-bot-staging",
+      "vars": {
+        "TIMEZONE": "Asia/Novokuznetsk",
+        "SCHEDULE_URL": "https://raw.githubusercontent.com/dariafreshovich-coder/college-schedule-bot/main/cloudflare/data/schedule.json"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "college-schedule-bot-staging"
+        }
+      ],
+      "triggers": {
+        "crons": ["*/15 * * * *"]
+      }
+    }
   }
 }

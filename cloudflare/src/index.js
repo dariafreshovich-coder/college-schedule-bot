@@ -13,6 +13,9 @@ const DAY_NAMES = [
 const PAGE_SIZE = 10;
 const SEARCH_RESULT_LIMIT = 20;
 const ERROR_REPORT_PROMPT = "📝 Опиши ошибку одним сообщением и отправь его ответом на это сообщение.";
+const ERROR_REPORT_TITLE = "🆘 Сообщение об ошибке";
+const ADMIN_REPLY_TITLE = "💬 Ответ администратора";
+const TELEGRAM_TEXT_LIMIT = 4096;
 let userColumnsReady = false;
 
 const BELL_SCHEDULES = {
@@ -140,7 +143,7 @@ async function handleMessage(message, env) {
   const text = (message.text || "").trim();
   const command = text.split(/\s+/, 1)[0].split("@")[0].toLowerCase();
 
-  if (await handleAdminErrorReportReply(env, message, text)) return;
+  if (await handleAdminErrorReportReply(env, message)) return;
 
   if (message.reply_to_message?.from?.is_bot && message.reply_to_message.text === ERROR_REPORT_PROMPT) {
     await submitErrorReport(env, message, text);
@@ -232,8 +235,7 @@ async function handleCallback(callback, env) {
   if (callbackData === "noop") return;
 
   if (callbackData === "m:s") {
-    const user = await getUser(env, userId);
-    await editMessage(env, chatId, messageId, "⚙️ <b>Настройки</b>", settingsKeyboard());
+    await editMessage(env, chatId, messageId, "⚙️ <b>Дополнительно</b>", settingsKeyboard());
     return;
   }
 
@@ -272,8 +274,11 @@ async function handleCallback(callback, env) {
   }
 
   if (callbackData.startsWith("d:")) {
-    const offset = Number(callbackData.slice(2)) || 0;
-    await editSchedule(env, chatId, messageId, userId, data, offset);
+    const day = callbackData.slice(2);
+    const selected = dateFromIso(day);
+    if (selected || day === "0" || day === "1") {
+      await editSchedule(env, chatId, messageId, userId, data, selected || Number(day));
+    }
     return;
   }
 
@@ -287,7 +292,7 @@ async function handleCallback(callback, env) {
     const notice = enabled
       ? "🔔 <b>Уведомления включены.</b>\nБуду присылать новые изменения по этой группе с 07:00 до 00:00."
       : "🔕 <b>Уведомления выключены.</b>";
-    await editSchedule(env, chatId, messageId, userId, data, 0, notice);
+    await editSavedSchedule(env, chatId, messageId, userId, data, notice);
     return;
   }
 
@@ -308,13 +313,13 @@ async function showSchedule(env, chatId, userId, data, offset, notice = "") {
   const selected = localDate(offset, timezone);
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
-  const result = await sendMessage(env, chatId, text, mainKeyboard(Boolean(user?.notifications)));
+  const result = await sendMessage(env, chatId, text, mainKeyboard(Boolean(user?.notifications), selected));
   if (result?.ok && result.result?.message_id) {
     await saveScheduleMessage(env, userId, result.result.message_id, offset, selected.iso);
   }
 }
 
-async function editSchedule(env, chatId, messageId, userId, data, offset, notice = "") {
+async function editSchedule(env, chatId, messageId, userId, data, day, notice = "") {
   const user = await getUser(env, userId);
   const group = findGroup(data, user?.group_name);
   if (!group) {
@@ -322,16 +327,16 @@ async function editSchedule(env, chatId, messageId, userId, data, offset, notice
     return;
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
-  const selected = localDate(offset, timezone);
+  const selected = typeof day === "number" ? localDate(day, timezone) : day;
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
-  const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications)));
+  const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
   if (result?.ok) {
-    await saveScheduleMessage(env, userId, messageId, offset, selected.iso);
+    await saveScheduleMessage(env, userId, messageId, selected.iso === localDate(1, timezone).iso ? 1 : 0, selected.iso);
   }
 }
 
-async function editSavedSchedule(env, chatId, messageId, userId, data) {
+async function editSavedSchedule(env, chatId, messageId, userId, data, notice = "") {
   const user = await getUser(env, userId);
   const group = findGroup(data, user?.group_name);
   if (!group) {
@@ -341,8 +346,9 @@ async function editSavedSchedule(env, chatId, messageId, userId, data) {
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
   const selected = dateFromIso(user?.schedule_selected_date) || localDate(offset, timezone);
-  const text = formatSchedule(data, group, selected, timezone, new Date().toISOString());
-  const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications)));
+  const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString());
+  const text = notice ? `${notice}\n\n${schedule}` : schedule;
+  const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
   if (result?.ok) {
     await saveScheduleMessage(env, userId, messageId, offset, selected.iso);
   }
@@ -362,40 +368,55 @@ function isErrorReportAdminChat(env, chatId) {
 }
 
 function extractErrorReportUserId(message) {
-  const reportText = String(message?.reply_to_message?.text || "");
-  const match = reportText.match(/(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(?:<code>)?(-?\d+)(?:<\/code>)?/i);
+  const [title, , id] = String(message.reply_to_message?.text || "").split(/\r?\n/, 3);
+  if (title !== ERROR_REPORT_TITLE) return null;
+  const match = id?.match(/^(?:🆔|ID пользователя|Telegram ID)\s*:?\s*(\d+)\s*$/iu);
   return match?.[1] || null;
 }
 
-async function handleAdminErrorReportReply(env, message, text) {
+async function handleAdminErrorReportReply(env, message) {
   if (!isErrorReportAdminChat(env, message.chat?.id)) return false;
   if (!message.reply_to_message?.from?.is_bot) return false;
+  if (!message.reply_to_message.text?.startsWith(ERROR_REPORT_TITLE)) return false;
 
+  const replyOptions = {
+    reply_parameters: { message_id: message.message_id, allow_sending_without_reply: true },
+  };
+  if (message.is_topic_message && message.message_thread_id) {
+    replyOptions.message_thread_id = message.message_thread_id;
+  }
+  const replyToAdmin = (text) => sendMessage(env, message.chat.id, text, null, replyOptions);
   const userId = extractErrorReportUserId(message);
-  if (!userId) return false;
-  if (!text) {
-    await sendMessage(env, message.chat.id, "Напиши текст ответа и отправь его ответом на сообщение об ошибке.");
+  if (!userId) {
+    await replyToAdmin("❌ Не удалось прочитать ID пользователя. Ответь на исходное сообщение с жалобой.");
     return true;
   }
-
-  const result = await sendMessage(
-    env,
-    userId,
-    `💬 <b>Ответ администратора</b>\n\n${escapeHtml(text)}`,
-  );
+  const text = (message.text || message.caption || "").trim();
+  if (!text) {
+    await replyToAdmin("Напиши текст ответа на сообщение об ошибке.");
+    return true;
+  }
+  if (text.length + ADMIN_REPLY_TITLE.length + 2 > TELEGRAM_TEXT_LIMIT) {
+    await replyToAdmin("❌ Ответ слишком длинный. Сократи его или отправь несколькими ответами на жалобу.");
+    return true;
+  }
+  const result = await sendMessage(env, userId, `<b>${ADMIN_REPLY_TITLE}</b>\n\n${escapeHtml(text)}`);
   if (result?.ok) {
-    await sendMessage(env, message.chat.id, "✅ Ответ отправлен пользователю.");
+    await replyToAdmin("✅ Ответ отправлен пользователю.");
   } else {
-    await sendMessage(
-      env,
-      message.chat.id,
-      "❌ Не удалось отправить ответ пользователю. Возможно, он заблокировал бота.",
-    );
+    const detail = result.retryAfter
+      ? `Telegram просит повторить через ${result.retryAfter} сек.`
+      : result.description || "Telegram не ответил. Попробуй ещё раз.";
+    await replyToAdmin(`❌ <b>Ответ не доставлен</b>\n${escapeHtml(detail)}`);
   }
   return true;
 }
 
 async function submitErrorReport(env, message, text) {
+  if (message.chat.type !== "private") {
+    await sendMessage(env, message.chat.id, "Отправь жалобу в личном чате с ботом, чтобы получить ответ администратора.");
+    return;
+  }
   if (!text) {
     await sendMessage(env, message.chat.id, "Напиши, что именно работает неправильно, и отправь сообщение ещё раз.");
     return;
@@ -411,7 +432,7 @@ async function submitErrorReport(env, message, text) {
     return;
   }
 
-  const adminChatId = env.ERROR_REPORT_CHAT_ID;
+  const adminChatId = String(env.ERROR_REPORT_CHAT_ID || "").trim();
   if (!adminChatId) {
     console.error("ERROR_REPORT_CHAT_ID is not configured");
     await sendMessage(env, message.chat.id, "Сообщение подготовлено, но адрес администратора ещё не настроен.");
@@ -420,14 +441,20 @@ async function submitErrorReport(env, message, text) {
 
   const sender = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ") || "пользователь";
   const username = message.from?.username ? `@${message.from.username}` : "без username";
+  const attribution = `👤 ${sender} (${username})`;
+  const replyHint = "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.";
+  if ([ERROR_REPORT_TITLE, attribution, `🆔 ${userId}`, "", text, "", replyHint].join("\n").length > TELEGRAM_TEXT_LIMIT) {
+    await sendMessage(env, message.chat.id, "Сообщение слишком длинное. Сократи описание ошибки и отправь его ещё раз.");
+    return;
+  }
   const report = [
-    "🆘 <b>Сообщение об ошибке</b>",
-    `👤 ${escapeHtml(sender)} (${escapeHtml(username)})`,
-    `🆔 <code>${escapeHtml(message.from?.id ?? message.chat.id)}</code>`,
+    `<b>${ERROR_REPORT_TITLE}</b>`,
+    escapeHtml(attribution),
+    `🆔 <code>${userId}</code>`,
     "",
-    escapeHtml(text),
+    `<blockquote>${escapeHtml(text)}</blockquote>`,
     "",
-    "↩️ Ответьте на это сообщение, чтобы отправить ответ пользователю.",
+    replyHint,
   ].join("\n");
   const result = await sendMessage(env, adminChatId, report);
   if (result?.ok) {
@@ -570,19 +597,25 @@ function findGroups(data, value) {
     .filter(({ group }) => searchKey(group).includes(key));
 }
 
-function localDate(offset, timezone) {
+function localDate(offset, timezone, now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: timezone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
   const current = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + offset));
   const year = current.getUTCFullYear();
   const month = String(current.getUTCMonth() + 1).padStart(2, "0");
   const day = String(current.getUTCDate()).padStart(2, "0");
   return dateFromIso(`${year}-${month}-${day}`);
+}
+
+function adjacentDate(selected, days) {
+  const date = new Date(`${selected.iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 function dateFromIso(value) {
@@ -617,42 +650,46 @@ function getLessons(data, group, selected, timezone) {
   const result = {};
 
   for (const pair of pairs) {
-    const original = base[String(pair)];
-    const change = changes[String(pair)];
-    if (!change) {
-      if (original) result[pair] = original;
-      continue;
-    }
-    if (change.cancelled) {
-      result[pair] = {
-        subject: "Пара отменена",
-        cancelled: true,
-        changed: true,
-        change_from: change.old_description || "",
-      };
-      continue;
-    }
-    if (change.lesson) {
-      result[pair] = {
-        ...change.lesson,
-        room: change.lesson.room || original?.room || "",
-        changed: true,
-        change_from: change.old_description || "",
-      };
-    }
+    const lesson = resolveLesson(base[pair], changes[pair]);
+    if (lesson) result[pair] = lesson;
   }
   return { lessons: result, selected: targetDate };
 }
 
-function formatSchedule(data, group, selected, timezone, checkedAt = null) {
+function resolveLesson(original, change) {
+  if (!change) return original;
+  if (change.cancelled) {
+    return { subject: "Пара отменена", cancelled: true, changed: true, change_from: change.old_description || "" };
+  }
+  if (!change.lesson) return null;
+  return {
+    ...change.lesson,
+    room: change.lesson.room || original?.room || "",
+    changed: true,
+    change_from: change.old_description || "",
+  };
+}
+
+function formatSchedule(data, group, selected, timezone, checkedAt = null, changedPairs = new Map()) {
   const { lessons, selected: targetDate } = getLessons(data, group, selected, timezone);
   const importantLessonIsSecondPair = targetDate.weekday === 1 && isImportantLesson(lessons[2]);
   const lines = [
+    ...(changedPairs.size ? ["🔔 <b>Расписание изменилось</b>", ""] : []),
     `📚 <b>${escapeHtml(group)}</b>`,
     `🗓 ${targetDate.display}, ${DAY_NAMES[targetDate.weekday]}`,
     "",
   ];
   const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair);
+  const bellTimes = bellTimesForWeekday(targetDate.weekday, importantLessonIsSecondPair);
+  for (const pair of changedPairs.keys()) {
+    if (lessons[pair]) continue;
+    const time = bellTimes[pair] || "";
+    entries.push({ type: "lesson", pair, lesson: null, time, start: parseTimeRange(time)?.start ?? Infinity });
+  }
+  if (changedPairs.size) entries.sort(compareScheduleEntries);
+  const now = checkedAt ? new Date(checkedAt) : new Date();
+  const { active, remaining, summary } = scheduleProgress(entries, targetDate, timezone, now);
+  if (summary) lines.push(summary, "");
 
   if (!entries.length) {
     lines.push("📭 На этот день занятий нет.");
@@ -663,7 +700,13 @@ function formatSchedule(data, group, selected, timezone, checkedAt = null) {
         lines.push("");
         continue;
       }
-      appendLessonToSchedule(lines, entry.pair, entry.lesson, entry.time, entry.continuation);
+      const time = entry === active ? `${entry.time} · ⏳ ${remaining}` : entry.time;
+      const marker = entry === active ? "🟢 " : "";
+      if (!entry.continuation && changedPairs.has(entry.pair)) {
+        appendChangedLesson(lines, { ...entry, time }, changedPairs.get(entry.pair), marker);
+      } else {
+        appendLessonToSchedule(lines, entry.pair, entry.lesson, time, entry.continuation, marker);
+      }
     }
   }
 
@@ -674,10 +717,52 @@ function formatSchedule(data, group, selected, timezone, checkedAt = null) {
   return lines.join("\n").trim();
 }
 
-function appendLessonToSchedule(lines, pair, lesson, timeText = "", continuation = false) {
+function scheduleProgress(entries, selected, timezone, now) {
+  if (selected.iso !== localDate(0, timezone, now).iso) return {};
+  const lessons = entries.filter((entry) => (
+    entry.type === "lesson" && entry.lesson && !entry.lesson.cancelled &&
+    Number.isFinite(entry.start) && Number.isFinite(entry.end)
+  ));
+  if (!lessons.length) return {};
+
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(now);
+  const minutes = timeToMinutes(clock);
+  const first = lessons[0].start;
+  const last = Math.max(...lessons.map((entry) => entry.end));
+  if (minutes < first) return { summary: `⏳ До начала занятий <b>${formatDuration(first - minutes)}</b>` };
+  if (minutes >= last) return { summary: "✅ Занятия на сегодня закончились" };
+
+  const active = lessons.find((entry) => entry.start <= minutes && minutes < entry.end);
+  const untilEnd = `🏁 До конца занятий <b>${formatDuration(last - minutes)}</b>`;
+  if (active) return { active, remaining: formatDuration(active.end - minutes), summary: untilEnd };
+
+  const next = lessons.find((entry) => entry.start > minutes);
+  return { summary: `⏳ До следующей пары <b>${formatDuration(next.start - minutes)}</b>\n${untilEnd}` };
+}
+
+function formatDuration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return hours ? `${hours} ч${remainder ? ` ${remainder} мин` : ""}` : `${remainder} мин`;
+}
+
+function appendChangedLesson(lines, { pair, time, lesson }, previous, marker) {
+  lines.push(`<b>${marker}🔔 ${pair}-я пара${time ? ` · ${time}` : ""}</b>`);
+  if (previous) lines.push(`Было: <s>${formatLessonNotificationTitle(previous)}</s>`);
+  if (!lesson) {
+    lines.push("Стало: занятие убрали из расписания");
+  } else {
+    lines.push(`Стало: ${formatLessonNotificationTitle(lesson)}`);
+  }
+  lines.push("");
+}
+
+function appendLessonToSchedule(lines, pair, lesson, timeText = "", continuation = false, marker = "") {
   const time = timeText ? ` · ${timeText}` : "";
   if (continuation) {
-    lines.push(`<b>↪ Продолжение ${pair}-й пары${time}</b>`);
+    lines.push(`<b>${marker}↪ Продолжение ${pair}-й пары${time}</b>`);
     lines.push("");
     return;
   }
@@ -689,12 +774,12 @@ function appendLessonToSchedule(lines, pair, lesson, timeText = "", continuation
   }
 
   if (lesson.changed) {
-    lines.push(`<b>${pair}-я пара${time}</b>`);
+    lines.push(`<b>${marker}${pair}-я пара${time}</b>`);
     if (lesson.change_from) lines.push(`Было: <s>${escapeHtml(lesson.change_from)}</s>`);
     lines.push(`Стало: ${formatLessonTitle(lesson)}`);
     if (lesson.room) lines.push(`📍 ${escapeHtml(lesson.room)}`);
   } else {
-    lines.push(`<b>${pair}-я пара${time}: ${escapeHtml(lesson.subject || "Занятие")}</b>`);
+    lines.push(`<b>${marker}${pair}-я пара${time}: ${escapeHtml(lesson.subject || "Занятие")}</b>`);
     if (lesson.teacher) lines.push(`👨‍🏫 ${escapeHtml(lesson.teacher)}`);
     if (lesson.room) lines.push(`📍 ${escapeHtml(lesson.room)}`);
   }
@@ -832,11 +917,15 @@ function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPa
     });
   }
 
-  return entries.sort((left, right) => (
+  return entries.sort(compareScheduleEntries);
+}
+
+function compareScheduleEntries(left, right) {
+  return (
     left.start - right.start ||
     (left.type === "lesson" ? 0 : 1) - (right.type === "lesson" ? 0 : 1) ||
     (left.pair || 0) - (right.pair || 0)
-  ));
+  );
 }
 
 function parseTimeRange(value) {
@@ -864,18 +953,13 @@ function formatTimeRange(start, end) {
   return `${minutesToClock(start)}–${minutesToClock(end)}`;
 }
 
-function weekdayFromIso(value) {
-  const [year, month, day] = String(value).split("-").map(Number);
-  if (![year, month, day].every(Number.isFinite)) return null;
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-}
-
 function formatLessonTitle(lesson) {
   const subject = escapeHtml(lesson.subject || "Занятие");
   return lesson.teacher ? `${subject} (${escapeHtml(lesson.teacher)})` : subject;
 }
 
 function formatLessonNotificationTitle(lesson) {
+  if (lesson.cancelled) return "❌ пара отменена";
   const title = formatLessonTitle(lesson);
   return lesson?.room ? `${title} · 📍 ${escapeHtml(lesson.room)}` : title;
 }
@@ -891,17 +975,6 @@ function formatGeneratedAt(value, timezone) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date) + " по Новокузнецку";
-}
-
-function formatDateOnly(value) {
-  const [year, month, day] = String(value).split("-").map(Number);
-  if (![year, month, day].every(Number.isFinite)) return String(value);
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 function escapeHtml(value) {
@@ -940,15 +1013,18 @@ function searchGroupsKeyboard(groups, matches) {
   return { inline_keyboard: rows };
 }
 
-function mainKeyboard(notifications) {
+function mainKeyboard(notifications, selected) {
   return {
     inline_keyboard: [
       [
-        { text: "📅 Сегодня", callback_data: "d:0" },
-        { text: "📆 Завтра", callback_data: "d:1" },
+        { text: "Сейчас", callback_data: "d:0" },
+        { text: "◀", callback_data: `d:${adjacentDate(selected, -1)}` },
+        { text: "▶", callback_data: `d:${adjacentDate(selected, 1)}` },
       ],
-      [{ text: notifications ? "🔕 Выключить уведомления" : "🔔 Включить уведомления", callback_data: "m:n" }],
-      [{ text: "⚙️ Настройки", callback_data: "m:s" }],
+      [
+        { text: notifications ? "🔕 Выключить" : "🔔 Включить", callback_data: "m:n" },
+        { text: "Ещё", callback_data: "m:s", style: "success" },
+      ],
     ],
   };
 }
@@ -1217,7 +1293,7 @@ async function checkForScheduleChanges(env) {
   await executeBatches(env, baselineDeletes);
 
   const pending = await env.DB.prepare(
-    "SELECT event_key, kind, change_date, weekday, group_name, pair, payload, previous_payload, detected_at, source_updated_at FROM schedule_event_notifications WHERE sent_at IS NULL ORDER BY COALESCE(change_date, weekday), group_name, CAST(pair AS INTEGER)",
+    "SELECT event_key, kind, change_date, weekday, group_name, pair, payload, previous_payload, detected_at, source_updated_at FROM schedule_event_notifications WHERE sent_at IS NULL ORDER BY detected_at, rowid",
   ).all();
   const pendingRows = pending.results || [];
   const stalePending = pendingRows.filter((event) => (
@@ -1243,6 +1319,32 @@ async function checkForScheduleChanges(env) {
 function eventMatchesSelectedDay(event, selected) {
   if (event.kind === "change") return event.change_date === selected.iso;
   return event.weekday === DAY_KEYS[selected.weekday];
+}
+
+function changedLessonsForDay(data, group, selected, events) {
+  const groupKey = normalizeKey(group);
+  const base = data.lessons?.[DAY_KEYS[selected.weekday]]?.[groupKey] || {};
+  const changes = data.changes?.[selected.iso]?.[groupKey] || {};
+  const previousByPair = new Map();
+  for (const event of events) {
+    const pair = Number(event.pair);
+    if (!Number.isFinite(pair)) continue;
+    if (!previousByPair.has(pair)) previousByPair.set(pair, new Map());
+    const previous = previousByPair.get(pair);
+    if (!previous.has(event.kind)) previous.set(event.kind, parsePayload(event.previous_payload));
+  }
+
+  const changedPairs = new Map();
+  for (const [pair, previous] of previousByPair) {
+    const before = resolveLesson(
+      previous.has("lesson") ? previous.get("lesson") : base[pair],
+      previous.has("change") ? previous.get("change") : changes[pair],
+    );
+    const after = resolveLesson(base[pair], changes[pair]);
+    if (before?.cancelled && after?.cancelled) continue;
+    if (!sameEventPayload("lesson", before, after)) changedPairs.set(pair, before);
+  }
+  return changedPairs;
 }
 
 async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents) {
@@ -1273,16 +1375,16 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
       ))
       : [];
 
-    if (relevantEvents.length) {
-      const notice = formatEventNotification(user.group_name, relevantEvents, timezone);
-      const scheduleText = formatSchedule(data, group, selected, timezone, checkedAt);
+    const changedPairs = changedLessonsForDay(data, group, selected, relevantEvents);
+    if (changedPairs.size) {
+      const scheduleText = formatSchedule(data, group, selected, timezone, checkedAt, changedPairs);
       let result = null;
       try {
         result = await sendMessage(
           env,
           user.telegram_id,
-          `${notice}\n\n${scheduleText}`,
-          mainKeyboard(true),
+          scheduleText,
+          mainKeyboard(true, selected),
         );
       } catch (error) {
         console.error("schedule notification send error", error);
@@ -1313,7 +1415,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
         user.telegram_id,
         user.schedule_message_id,
         text,
-        mainKeyboard(Boolean(user.notifications)),
+        mainKeyboard(Boolean(user.notifications), selected),
       );
       if (!result?.ok && result?.error_code === 400 && /message.*(not found|can't be edited|cannot be edited)/i.test(result.description || "")) {
         await env.DB.prepare("UPDATE users SET schedule_message_id = NULL WHERE telegram_id = ?")
@@ -1347,65 +1449,24 @@ function parsePayload(value) {
   }
 }
 
-function dayNameFromKey(weekday) {
-  const index = DAY_KEYS.indexOf(weekday);
-  return index >= 0 ? DAY_NAMES[index] : weekday || "день";
-}
-
-function formatEventNotification(groupName, events, timezone) {
-  const lines = [
-    "⚠️ <b>Изменения в расписании</b>",
-    `📚 <b>${escapeHtml(groupName)}</b>`,
-    "",
-  ];
-
-  for (const event of events) {
-    const payload = parsePayload(event.payload);
-    const previous = parsePayload(event.previous_payload);
-
-    if (event.kind === "lesson") {
-      const dayIndex = DAY_KEYS.indexOf(event.weekday);
-      const bellTimes = dayIndex >= 0 ? bellTimesForWeekday(dayIndex) : {};
-      const time = bellTimes[event.pair] ? ` · ${bellTimes[event.pair]}` : "";
-      lines.push(`<b>📅 ${escapeHtml(dayNameFromKey(event.weekday))}, ${escapeHtml(event.pair)}-я пара${time}</b>`);
-      if (previous) lines.push(`Было: <s>${formatLessonNotificationTitle(previous)}</s>`);
-      if (payload) {
-        lines.push(`Стало: ${formatLessonNotificationTitle(payload)}`);
-      } else {
-        lines.push("Стало: ❌ занятие убрано из расписания");
-      }
-    } else {
-      const lesson = payload?.lesson || null;
-      const previousLesson = previous?.lesson || null;
-      const weekday = weekdayFromIso(event.change_date);
-      const bellTimes = weekday === null ? {} : bellTimesForWeekday(weekday);
-      const time = bellTimes[event.pair] ? ` · ${bellTimes[event.pair]}` : "";
-      lines.push(`<b>🗓 ${escapeHtml(formatDateOnly(event.change_date))}, ${escapeHtml(event.pair)}-я пара${time}</b>`);
-      const oldDescription = previousLesson ? formatLessonNotificationTitle(previousLesson) : "";
-      if (oldDescription) lines.push(`Было: <s>${oldDescription}</s>`);
-      if (payload?.cancelled || lesson?.cancelled) {
-        lines.push("Стало: ❌ пара отменена");
-      } else if (lesson) {
-        lines.push(`Стало: ${formatLessonNotificationTitle(lesson)}`);
-      } else {
-        lines.push("Стало: ❌ изменение отменено");
-      }
-    }
-
-    lines.push("");
-  }
-  return lines.join("\n").trim();
-}
-
 async function telegram(env, method, body) {
-  const response = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  let response;
+  try {
+    response = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    console.error("Telegram connection failed", method);
+    return { ok: false };
+  }
   try {
     const result = await response.json();
-    if (!result.ok) console.error("Telegram API error", method, result);
+    if (!result.ok) {
+      console.error("Telegram API error", method, result.error_code, result.description);
+      return { ...result, retryAfter: result.parameters?.retry_after };
+    }
     return result;
   } catch {
     console.error("Telegram returned a non-JSON response", method, response.status);
@@ -1413,8 +1474,8 @@ async function telegram(env, method, body) {
   }
 }
 
-async function sendMessage(env, chatId, text, replyMarkup) {
-  const payload = { chat_id: chatId, text, parse_mode: "HTML" };
+async function sendMessage(env, chatId, text, replyMarkup, options) {
+  const payload = { chat_id: chatId, text, parse_mode: "HTML", ...options };
   if (replyMarkup) payload.reply_markup = replyMarkup;
   return telegram(env, "sendMessage", payload);
 }
