@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T07:39:13.057354Z",
+  "generated_at": "2026-12-08T19:46:05.127948Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -5581,7 +5581,7 @@
         },
         "4": {
           "subject": "Сервисная деят.",
-          "room": "201",
+          "room": "33",
           "teacher": "Чернякова А.А.",
           "changed": false,
           "cancelled": false,
@@ -5719,7 +5719,7 @@
         },
         "4": {
           "subject": "Конституц.право",
-          "room": "29",
+          "room": "36",
           "teacher": "Горобец Т.Ю.",
           "changed": false,
           "cancelled": false,
@@ -5833,7 +5833,7 @@
         },
         "4": {
           "subject": "История",
-          "room": "36",
+          "room": "405/2",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -5841,7 +5841,7 @@
         },
         "5": {
           "subject": "История",
-          "room": "36",
+          "room": "405/2",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -5963,7 +5963,7 @@
         },
         "5": {
           "subject": "История",
-          "room": "405",
+          "room": "305/2",
           "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
@@ -6155,7 +6155,7 @@
         },
         "5": {
           "subject": "ТГП",
-          "room": "35",
+          "room": "36",
           "teacher": "Горобец Т.Ю.",
           "changed": false,
           "cancelled": false,
@@ -6251,7 +6251,7 @@
         },
         "4": {
           "subject": "История",
-          "room": "405",
+          "room": "305/2",
           "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
@@ -6349,7 +6349,7 @@
       "ст1-25/3": {
         "4": {
           "subject": "Страхование",
-          "room": "33",
+          "room": "201",
           "teacher": "Крестина И.И.",
           "changed": false,
           "cancelled": false,
@@ -6511,7 +6511,7 @@
       "б1-25/2": {
         "4": {
           "subject": "История",
-          "room": "36",
+          "room": "405",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -6537,7 +6537,7 @@
         },
         "5": {
           "subject": "История",
-          "room": "36",
+          "room": "405",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -8539,7 +8539,7 @@
         },
         "3": {
           "subject": "Физика",
-          "room": "305",
+          "room": "",
           "teacher": "Ильящук Н.А.",
           "changed": false,
           "cancelled": false,
@@ -10420,50 +10420,31 @@
     "сб": {}
   },
   "changes": {
-    "2026-12-08": {
-      "м1-25": {
-        "5": {
-          "lesson": {
-            "subject": "Материаловедение",
-            "room": "22",
-            "teacher": "Бирюков В.Е.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Физкультура (Кабриль Т.Б.)"
-        }
-      },
-      "пд1-26/2": {
-        "3": {
-          "cancelled": true,
-          "old_description": "Иностранный язык (Бланкинга А.К.)"
-        }
-      },
-      "пд1-26/4": {
-        "2": {
-          "lesson": {
-            "subject": "География",
-            "room": "305",
-            "teacher": "Колесникова Т.В.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Математика (Верхотурова А.В.)"
-        }
-      },
-      "тг2-26": {
+    "2026-12-09": {
+      "б1-26/2": {
         "4": {
           "lesson": {
-            "subject": "МДК 01.02",
-            "room": "29/1",
-            "teacher": "Кабриль Т.Б.",
+            "subject": "Русский язык",
+            "room": "Библ.",
+            "teacher": "Коновалова О.В.",
             "changed": false,
             "cancelled": false,
             "change_from": ""
           },
-          "old_description": "ОБП (Калмыкова И.А.)"
+          "old_description": "География (Колесникова Т.В.)"
+        }
+      },
+      "тг1-26/3": {
+        "2": {
+          "lesson": {
+            "subject": "МДК 03.01",
+            "room": "Уч.к",
+            "teacher": "Гаврилова К.Н.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Информатика (Харитонова С.В.)"
         }
       }
     }
