@@ -19,6 +19,9 @@ const ADMIN_REPLY_HINT = "Чтобы продолжить, ответь на э�
 const TELEGRAM_TEXT_LIMIT = 4096;
 const TELEGRAM_CAPTION_LIMIT = 1024;
 const SCHEDULE_MEMORY_CACHE_MS = 30_000;
+const WEATHER_CACHE_MS = 5 * 60_000;
+const WEATHER_ERROR_CACHE_MS = 60_000;
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=53.76&longitude=87.14&current=temperature_2m,weather_code&timezone=Asia%2FNovokuznetsk";
 const NAVIGATION = {
   today: "Сейчас",
   previous: "◀",
@@ -32,6 +35,7 @@ const NAVIGATION = {
 };
 let userColumnsReady = false;
 let cachedSchedule;
+let cachedWeather = { line: null, expires: 0 };
 
 const BELL_SCHEDULES = {
   regular: {
@@ -386,7 +390,8 @@ async function showSchedule(env, chatId, userId, data, day, { privateChat = fals
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
+  const weatherLine = await loadWeatherLine();
+  const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const offset = selected.iso === localDate(1, timezone).iso ? 1 : 0;
   const notifications = Boolean(user?.notifications);
@@ -428,7 +433,8 @@ async function editSchedule(env, chatId, messageId, userId, data, day, notice = 
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString());
+  const weatherLine = await loadWeatherLine();
+  const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
   if (result?.ok) {
@@ -450,7 +456,8 @@ async function editSavedSchedule(env, chatId, messageId, userId, data, notice = 
     return;
   }
   const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
-  const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString());
+  const weatherLine = await loadWeatherLine();
+  const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${schedule}` : schedule;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
   if (result?.ok) {
@@ -773,6 +780,52 @@ async function loadSchedule(env, forceRefresh) {
   return initialSchedule;
 }
 
+async function loadWeatherLine() {
+  const now = Date.now();
+  if (cachedWeather.expires > now) return cachedWeather.line;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch(WEATHER_URL, {
+      signal: controller.signal,
+      cf: { cacheTtl: 300 },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const value = await response.json();
+    const temperature = Number(value.current?.temperature_2m);
+    const weatherCode = Number(value.current?.weather_code);
+    if (!Number.isFinite(temperature) || !Number.isFinite(weatherCode)) return null;
+
+    const line = `${weatherIcon(weatherCode)} ${formatTemperature(temperature)} сейчас`;
+    cachedWeather = { line, expires: Date.now() + WEATHER_CACHE_MS };
+    return line;
+  } catch (error) {
+    console.warn("weather fetch failed", error?.message || error);
+    cachedWeather = { line: null, expires: Date.now() + WEATHER_ERROR_CACHE_MS };
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function weatherIcon(code) {
+  if (code === 0) return "☀️";
+  if (code <= 2) return "⛅️";
+  if (code === 3) return "☁️";
+  if (code <= 48) return "🌫️";
+  if (code <= 57) return "🌦️";
+  if (code <= 67 || (code >= 80 && code <= 82)) return "🌧️";
+  if (code <= 77 || code <= 86) return "🌨️";
+  return "⛈️";
+}
+
+function formatTemperature(value) {
+  const rounded = Math.round(value);
+  const sign = rounded < 0 ? "−" : rounded > 0 ? "+" : "";
+  return `${sign}${Math.abs(rounded)}°`;
+}
+
 function normalizeKey(value) {
   return String(value || "")
     .trim()
@@ -953,13 +1006,14 @@ function resolveLesson(original, change) {
   };
 }
 
-function formatSchedule(data, group, selected, timezone, checkedAt = null, changedPairs = new Map()) {
+function formatSchedule(data, group, selected, timezone, checkedAt = null, changedPairs = new Map(), weatherLine = null) {
   const { lessons, selected: targetDate } = getLessons(data, group, selected, timezone);
   const importantLessonIsSecondPair = targetDate.weekday === 1 && isImportantLesson(lessons[2]);
   const lines = [
     ...(changedPairs.size ? ["🔔 <b>Расписание изменилось</b>", ""] : []),
     `📚 <b>${escapeHtml(group)}</b>`,
     `🗓 ${targetDate.display}, ${DAY_NAMES[targetDate.weekday]}`,
+    ...(weatherLine ? [weatherLine] : []),
     "",
   ];
   const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair);
@@ -1667,6 +1721,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
   ).all();
   if (!users.results?.length) return new Set();
 
+  const weatherLine = await loadWeatherLine();
   const canNotify = isNotificationWindow(timezone);
   const sentKeys = new Set();
 
@@ -1690,7 +1745,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
 
     const changedPairs = changedLessonsForDay(data, group, selected, relevantEvents);
     if (changedPairs.size) {
-      const scheduleText = formatSchedule(data, group, selected, timezone, checkedAt, changedPairs);
+      const scheduleText = formatSchedule(data, group, selected, timezone, checkedAt, changedPairs, weatherLine);
       const privateScreen = user.persistent_navigation || user.private_screen;
       let result = null;
       try {
@@ -1726,7 +1781,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
 
     if (!user.schedule_message_id || user.persistent_navigation || (user.private_screen && user.private_screen !== scheduleScreen(Boolean(user.notifications)))) continue;
 
-    const text = formatSchedule(data, group, selected, timezone, checkedAt);
+    const text = formatSchedule(data, group, selected, timezone, checkedAt, new Map(), weatherLine);
     try {
       const result = await editMessage(
         env,
