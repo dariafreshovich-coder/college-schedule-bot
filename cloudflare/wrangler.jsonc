@@ -33,10 +33,11 @@
         "SCHEDULE_URL": "https://raw.githubusercontent.com/dariafreshovich-coder/college-schedule-bot/codex/college-schedule-bot-staging/cloudflare/data/schedule.json"
       },
       "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "college-schedule-bot-staging"
-        }
+  {
+    "binding": "DB",
+    "database_name": "college-schedule-bot-staging",
+    "database_id": "15536556-627e-47ae-a682-98ab2aad9bb1"
+  }
       ],
       "triggers": {
         "crons": ["*/15 * * * *"]
