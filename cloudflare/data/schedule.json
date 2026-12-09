@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T19:46:05.127948Z",
+  "generated_at": "2026-12-09T04:24:31.722255Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -4789,7 +4789,7 @@
         },
         "2": {
           "subject": "Информатика",
-          "room": "35",
+          "room": "",
           "teacher": "Синкина А.Ю.",
           "changed": false,
           "cancelled": false,
@@ -5685,7 +5685,7 @@
         },
         "3": {
           "subject": "Инф. В ПД",
-          "room": "35",
+          "room": "",
           "teacher": "Синкина А.Ю.",
           "changed": false,
           "cancelled": false,
@@ -5693,7 +5693,7 @@
         },
         "4": {
           "subject": "Инф. В ПД",
-          "room": "35",
+          "room": "дист",
           "teacher": "Синкина А.Ю.",
           "changed": false,
           "cancelled": false,
@@ -6261,7 +6261,7 @@
       "тг1-25/4": {
         "3": {
           "subject": "Ин.яз в ПД",
-          "room": "202",
+          "room": "",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -10445,6 +10445,45 @@
             "change_from": ""
           },
           "old_description": "Информатика (Харитонова С.В.)"
+        }
+      },
+      "тг1-25/4": {
+        "3": {
+          "lesson": {
+            "subject": "Химия",
+            "room": "26",
+            "teacher": "Чижов А.А.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Ин.яз в пд (Емельянова Т.Г.)"
+        }
+      },
+      "ст1-26/3": {
+        "2": {
+          "lesson": {
+            "subject": "АСУ",
+            "room": "35",
+            "teacher": "Крестина И.И.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Информатика (Синкина А.Ю.)"
+        }
+      },
+      "тп1-24": {
+        "3": {
+          "lesson": {
+            "subject": "МДК 02.02",
+            "room": "14",
+            "teacher": "Шведова Н.В.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Инф. В пд (Синкина А.Ю.)"
         }
       }
     }
