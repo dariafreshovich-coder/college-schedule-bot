@@ -30,7 +30,7 @@
       "name": "college-schedule-bot-staging",
       "vars": {
         "TIMEZONE": "Asia/Novokuznetsk",
-        "SCHEDULE_URL": "https://raw.githubusercontent.com/dariafreshovich-coder/college-schedule-bot/main/cloudflare/data/schedule.json"
+        "SCHEDULE_URL": "https://raw.githubusercontent.com/dariafreshovich-coder/college-schedule-bot/codex/college-schedule-bot-staging/cloudflare/data/schedule.json"
       },
       "d1_databases": [
         {

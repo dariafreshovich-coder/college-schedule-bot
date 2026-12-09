@@ -782,6 +782,15 @@ function normalizeKey(value) {
     .replace(/\s+/g, " ");
 }
 
+const GROUP_ALIASES = {
+  "спк-23": "спк-23/1",
+};
+
+function canonicalGroupKey(value) {
+  const key = normalizeKey(value);
+  return GROUP_ALIASES[key] || key;
+}
+
 function cleanScheduleText(value) {
   return String(value || "")
     .normalize("NFKC")
@@ -858,9 +867,9 @@ function searchKey(value) {
 }
 
 function findGroup(data, value) {
-  const key = normalizeKey(value);
+  const key = canonicalGroupKey(value);
   if (!key) return null;
-  return data.groups.find((group) => normalizeKey(group) === key) || null;
+  return data.groups.find((group) => canonicalGroupKey(group) === key) || null;
 }
 
 function findGroups(data, value) {
@@ -914,7 +923,7 @@ function dateFromIso(value) {
 function getLessons(data, group, selected, timezone) {
   const targetDate = selected || localDate(0, timezone);
   const weekday = DAY_KEYS[targetDate.weekday];
-  const groupKey = normalizeKey(group);
+  const groupKey = canonicalGroupKey(group);
   const base = data.lessons?.[weekday]?.[groupKey] || {};
   const changes = data.changes?.[targetDate.iso]?.[groupKey] || {};
   const pairs = [...new Set([...Object.keys(base), ...Object.keys(changes)])]
@@ -1626,7 +1635,7 @@ function eventMatchesSelectedDay(event, selected) {
 }
 
 function changedLessonsForDay(data, group, selected, events) {
-  const groupKey = normalizeKey(group);
+  const groupKey = canonicalGroupKey(group);
   const base = data.lessons?.[DAY_KEYS[selected.weekday]]?.[groupKey] || {};
   const changes = data.changes?.[selected.iso]?.[groupKey] || {};
   const previousByPair = new Map();
@@ -1674,7 +1683,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
     }
     const relevantEvents = canNotify && Boolean(user.notifications)
       ? pendingEvents.filter((event) => (
-        normalizeKey(event.group_name) === normalizeKey(user.group_name) &&
+        canonicalGroupKey(event.group_name) === canonicalGroupKey(user.group_name) &&
         eventMatchesSelectedDay(event, selected)
       ))
       : [];
