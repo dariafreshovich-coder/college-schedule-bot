@@ -33,6 +33,7 @@ const NAVIGATION = {
   report: "📝 Заметили ошибку?",
   back: "⬅️ Назад к расписанию",
 };
+const SCHEDULE_BACK_BUTTON = { text: "⬅️ Назад к расписанию", callback_data: "s:b" };
 let userColumnsReady = false;
 let cachedSchedule;
 let cachedWeather = { line: null, expires: 0 };
@@ -1372,7 +1373,7 @@ function settingsKeyboard() {
     inline_keyboard: [
       [{ text: "👥 Сменить группу", callback_data: "s:g" }],
       [{ text: "📝 Заметили ошибку?", callback_data: "s:e" }],
-      [SCHEDULE_BACK_BUTTON],
+      [{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }],
     ],
   };
 }
