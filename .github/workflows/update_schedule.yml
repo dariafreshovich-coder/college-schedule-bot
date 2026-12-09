@@ -3,7 +3,8 @@ name: Update schedule data
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    # Avoid the busiest top-of-hour slots; still runs every 15 minutes.
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
   contents: write
