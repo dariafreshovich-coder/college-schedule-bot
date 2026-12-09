@@ -21,7 +21,7 @@ const TELEGRAM_CAPTION_LIMIT = 1024;
 const SCHEDULE_MEMORY_CACHE_MS = 30_000;
 const WEATHER_CACHE_MS = 5 * 60_000;
 const WEATHER_ERROR_CACHE_MS = 60_000;
-const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=53.76&longitude=87.14&current=temperature_2m,weather_code&timezone=Asia%2FNovokuznetsk";
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=53.76&longitude=87.14&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max,weather_code&forecast_days=3&timezone=Asia%2FNovokuznetsk";
 const NAVIGATION = {
   today: "Сейчас",
   previous: "◀",
@@ -36,7 +36,7 @@ const NAVIGATION = {
 const SCHEDULE_BACK_BUTTON = { text: "⬅️ Назад к расписанию", callback_data: "s:b" };
 let userColumnsReady = false;
 let cachedSchedule;
-let cachedWeather = { line: null, expires: 0 };
+let cachedWeather = { value: null, expires: 0 };
 
 const BELL_SCHEDULES = {
   regular: {
@@ -391,7 +391,7 @@ async function showSchedule(env, chatId, userId, data, day, { privateChat = fals
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const weatherLine = await loadWeatherLine();
+  const weatherLine = await loadWeatherLine(selected, timezone);
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const offset = selected.iso === localDate(1, timezone).iso ? 1 : 0;
@@ -434,7 +434,7 @@ async function editSchedule(env, chatId, messageId, userId, data, day, notice = 
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const weatherLine = await loadWeatherLine();
+  const weatherLine = await loadWeatherLine(selected, timezone);
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
@@ -457,7 +457,7 @@ async function editSavedSchedule(env, chatId, messageId, userId, data, notice = 
     return;
   }
   const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
-  const weatherLine = await loadWeatherLine();
+  const weatherLine = await loadWeatherLine(selected, timezone);
   const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${schedule}` : schedule;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
@@ -781,33 +781,51 @@ async function loadSchedule(env, forceRefresh) {
   return initialSchedule;
 }
 
-async function loadWeatherLine() {
+async function loadWeatherLine(selected, timezone = "Asia/Novokuznetsk") {
   const now = Date.now();
-  if (cachedWeather.expires > now) return cachedWeather.line;
+  let value = null;
+  if (cachedWeather.expires > now) {
+    value = cachedWeather.value;
+    if (!value) return null;
+  }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
-  try {
-    const response = await fetch(WEATHER_URL, {
-      signal: controller.signal,
-      cf: { cacheTtl: 300 },
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const value = await response.json();
+  if (!value) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    try {
+      const response = await fetch(WEATHER_URL, {
+        signal: controller.signal,
+        cf: { cacheTtl: 300 },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      value = await response.json();
+      if (!value?.current || !value?.daily) throw new Error("weather response is incomplete");
+      cachedWeather = { value, expires: Date.now() + WEATHER_CACHE_MS };
+    } catch (error) {
+      console.warn("weather fetch failed", error?.message || error);
+      cachedWeather = { value: null, expires: Date.now() + WEATHER_ERROR_CACHE_MS };
+      return null;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  const targetDate = selected?.iso || localDate(0, timezone).iso;
+  if (targetDate === localDate(0, timezone).iso) {
     const temperature = Number(value.current?.temperature_2m);
     const weatherCode = Number(value.current?.weather_code);
     if (!Number.isFinite(temperature) || !Number.isFinite(weatherCode)) return null;
-
-    const line = `${weatherIcon(weatherCode)} ${formatTemperature(temperature)} сейчас`;
-    cachedWeather = { line, expires: Date.now() + WEATHER_CACHE_MS };
-    return line;
-  } catch (error) {
-    console.warn("weather fetch failed", error?.message || error);
-    cachedWeather = { line: null, expires: Date.now() + WEATHER_ERROR_CACHE_MS };
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
+    return `${weatherIcon(weatherCode)} ${formatTemperature(temperature)} сейчас`;
   }
+
+  const index = Array.isArray(value.daily?.time) ? value.daily.time.indexOf(targetDate) : -1;
+  const temperatureMin = Number(value.daily?.temperature_2m_min?.[index]);
+  const temperatureMax = Number(value.daily?.temperature_2m_max?.[index]);
+  const weatherCode = Number(value.daily?.weather_code?.[index]);
+  if (index < 0 || !Number.isFinite(temperatureMin) || !Number.isFinite(temperatureMax) || !Number.isFinite(weatherCode)) {
+    return null;
+  }
+  return `${weatherIcon(weatherCode)} ${formatTemperature(temperatureMin)}…${formatTemperature(temperatureMax)}`;
 }
 
 function weatherIcon(code) {
@@ -1722,7 +1740,6 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
   ).all();
   if (!users.results?.length) return new Set();
 
-  const weatherLine = await loadWeatherLine();
   const canNotify = isNotificationWindow(timezone);
   const sentKeys = new Set();
 
@@ -1732,6 +1749,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
     const offset = Number(user.schedule_offset) === 1 ? 1 : 0;
     const fallbackDate = localDate(offset, timezone);
     const selected = dateFromIso(user.schedule_selected_date) || fallbackDate;
+    const weatherLine = await loadWeatherLine(selected, timezone);
     if (!user.schedule_selected_date) {
       await env.DB.prepare("UPDATE users SET schedule_selected_date = ? WHERE telegram_id = ?")
         .bind(selected.iso, String(user.telegram_id))
