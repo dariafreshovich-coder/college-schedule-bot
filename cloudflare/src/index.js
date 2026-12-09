@@ -1372,7 +1372,7 @@ function settingsKeyboard() {
     inline_keyboard: [
       [{ text: "👥 Сменить группу", callback_data: "s:g" }],
       [{ text: "📝 Заметили ошибку?", callback_data: "s:e" }],
-      [{ text: "⬅️ Назад к расписанию", callback_data: "s:b" }],
+      [SCHEDULE_BACK_BUTTON],
     ],
   };
 }
