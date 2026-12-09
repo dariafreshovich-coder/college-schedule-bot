@@ -6,7 +6,16 @@ CREATE TABLE IF NOT EXISTS users (
   schedule_message_id TEXT,
   schedule_offset INTEGER NOT NULL DEFAULT 0,
   schedule_selected_date TEXT,
-  last_error_report_at TEXT
+  last_error_report_at TEXT,
+  persistent_navigation INTEGER NOT NULL DEFAULT 0,
+  private_screen TEXT
+);
+
+CREATE TABLE IF NOT EXISTS error_report_messages (
+  chat_id TEXT NOT NULL,
+  message_id INTEGER NOT NULL,
+  sent_at INTEGER NOT NULL,
+  PRIMARY KEY(chat_id, message_id)
 );
 
 CREATE TABLE IF NOT EXISTS schedule_event_baseline (

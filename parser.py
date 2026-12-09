@@ -9,7 +9,7 @@ from docx import Document
 from openpyxl import load_workbook
 
 from models import Change, Lesson
-from utils import clean_teacher, clean_text, normalize_key, parse_date_from_text
+from utils import canonical_group_key, clean_teacher, clean_text, normalize_key, parse_date_from_text
 
 
 DAY_ALIASES = {
@@ -162,7 +162,7 @@ def parse_docx_changes(path: str | Path, default_date: date | None = None) -> di
 
             old_description, new_description = _split_replacement(description)
             change = _replacement_lesson(new_description, room, old_description)
-            result.setdefault(change_date, {}).setdefault(normalize_key(group), {})[pair] = change
+            result.setdefault(change_date, {}).setdefault(canonical_group_key(group), {})[pair] = change
 
     return result
 

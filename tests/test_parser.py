@@ -59,3 +59,40 @@ def test_cancelled_pair(tmp_path):
 
     changes = parse_docx_changes(path)
     assert changes[date(2026, 9, 4)]["тест-1"][2].cancelled is True
+
+
+def test_spk_alias_applies_replacement_to_canonical_group(tmp_path):
+    xlsx_path = tmp_path / "schedule.xlsx"
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Расписание"
+    worksheet["B4"] = "СПК-23/1"
+    worksheet["A5"] = "чт"
+    worksheet["B5"] = "Экологич.основы"
+    worksheet["C5"] = "35"
+    worksheet["B6"] = "Колесникова Т.В."
+    workbook.save(xlsx_path)
+
+    docx_path = tmp_path / "10.12.2026.docx"
+    document = Document()
+    document.add_paragraph("Изменение в расписании на 10.12.2026")
+    table = document.add_table(rows=2, cols=4)
+    for cell, value in zip(table.rows[0].cells, ("Пары", "Группа", "Предмет", "Кабинет")):
+        cell.text = value
+    for cell, value in zip(
+        table.rows[1].cells,
+        ("3", "СПК-23", "Экологич.основы (Колесникова Т.В.) – МДК 07.02 (Старцева О.А.)", "32"),
+    ):
+        cell.text = value
+    document.save(docx_path)
+
+    groups, lessons = parse_xlsx(xlsx_path)
+    changes = parse_docx_changes(docx_path)
+    data = ScheduleData(groups, lessons, changes)
+    result = data.get_lessons("СПК-23/1", date(2026, 12, 10))
+
+    assert data.find_group("СПК-23") == "СПК-23/1"
+    assert result[3].subject == "МДК 07.02"
+    assert result[3].teacher == "Старцева О.А."
+    assert result[3].room == "32"
+    assert result[3].changed is True

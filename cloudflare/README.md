@@ -88,6 +88,26 @@ curl -X POST "https://api.telegram.org/botТОКЕН/setWebhook" \
 - Отправка выполняется с 07:00 до 00:00 по Новокузнецку. Изменения, найденные ночью, ждут ближайшей разрешённой проверки после 07:00.
 - Утренняя рассылка полного расписания отключена.
 
+## Проверка в отдельном Telegram-боте
+
+Создай тестового бота через [@BotFather](https://t.me/BotFather). Среда `staging` публикует отдельный Worker и использует отдельную D1 `college-schedule-bot-staging`. Расписание берётся из того же файла, что и у рабочего бота. Для проверки жалоб укажи тестовый чат в `ERROR_REPORT_CHAT_ID`.
+
+Из каталога `cloudflare/` выполни команды с Wrangler 4.171.0. В файле `$STAGING_SECRETS_FILE` вне репозитория задай `BOT_TOKEN` тестового бота и `WEBHOOK_SECRET`.
+
+```bash
+npx wrangler@4.171.0 deploy --env staging --secrets-file "$STAGING_SECRETS_FILE"
+npx wrangler@4.171.0 d1 execute college-schedule-bot-staging --env staging --remote --file=schema.sql
+```
+
+Для первого подключения укажи имя тестового бота и добавь `/telegram` к адресу, который вывел Wrangler. Скрипт проверит имя бота, добавит `/start` в меню Telegram и подключит webhook.
+
+```bash
+BOT_USERNAME=имя_тестового_бота TELEGRAM_WEBHOOK_URL=https://адрес_тестового_Worker/telegram \
+  node --env-file="$STAGING_SECRETS_FILE" scripts/setup-telegram.mjs
+```
+
+После проверки тестового бота ту же версию можно выложить в основной командой `npx wrangler@4.171.0 deploy --env=""` из `cloudflare/`. Для добавления `/start` в меню основного бота один раз запусти `scripts/setup-telegram.mjs` с его `BOT_TOKEN` и `BOT_USERNAME`. Если `TELEGRAM_WEBHOOK_URL` не задан, скрипт меняет только меню и список команд.
+
 ## Важно
 
 - `BOT_TOKEN` хранится только в Cloudflare Secret.

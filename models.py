@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 
-from utils import normalize_key
+from utils import canonical_group_key
 
 
 WEEKDAY_KEYS = ("пн", "вт", "ср", "чт", "пт", "сб", "вс")
@@ -37,7 +37,7 @@ class ScheduleData:
     source_label: str = ""
 
     def get_lessons(self, group: str, target_date: date) -> dict[int, Lesson]:
-        group_key = normalize_key(group)
+        group_key = canonical_group_key(group)
         weekday = WEEKDAY_KEYS[target_date.weekday()]
         base = self.lessons.get(weekday, {}).get(group_key, {})
         date_changes = self.changes.get(target_date, {}).get(group_key, {})
@@ -75,8 +75,8 @@ class ScheduleData:
         return result
 
     def find_group(self, value: str) -> str | None:
-        wanted = normalize_key(value)
+        wanted = canonical_group_key(value)
         for group in self.groups:
-            if normalize_key(group) == wanted:
+            if canonical_group_key(group) == wanted:
                 return group
         return None

@@ -23,6 +23,19 @@ def normalize_key(value: Any) -> str:
     return clean_text(value).casefold().replace("ё", "е")
 
 
+# The replacement notice sometimes omits the /1 suffix. The XLSX contains
+# only СПК-23/1, so both spellings must address the same group.
+GROUP_ALIASES = {
+    "спк-23": "спк-23/1",
+}
+
+
+def canonical_group_key(value: Any) -> str:
+    """Return the canonical group key used by the XLSX and schedule JSON."""
+    key = normalize_key(value)
+    return GROUP_ALIASES.get(key, key)
+
+
 def parse_date_from_text(text: str) -> date | None:
     for match in _DATE_RE.finditer(text or ""):
         day, month, year = (int(part) for part in match.groups())

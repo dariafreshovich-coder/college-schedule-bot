@@ -76,6 +76,20 @@ def main() -> None:
 
     output = PROJECT_ROOT / "cloudflare" / "data" / "schedule.json"
     output.parent.mkdir(parents=True, exist_ok=True)
+
+    # Do not create a new commit every 15 minutes when the actual schedule
+    # did not change. The timestamp is metadata, not a schedule change.
+    if output.exists():
+        try:
+            previous = json.loads(output.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = None
+        if isinstance(previous, dict):
+            previous_content = {key: value for key, value in previous.items() if key != "generated_at"}
+            current_content = {key: value for key, value in result.items() if key != "generated_at"}
+            if previous_content == current_content and previous.get("generated_at"):
+                result["generated_at"] = previous["generated_at"]
+
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"written {output} ({len(result['groups'])} groups)")
 
