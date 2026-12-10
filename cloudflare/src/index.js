@@ -22,6 +22,7 @@ const SCHEDULE_MEMORY_CACHE_MS = 30_000;
 const WEATHER_CACHE_MS = 5 * 60_000;
 const WEATHER_ERROR_CACHE_MS = 60_000;
 const SENSOR_MAX_AGE_MS = 3 * 60_000;
+const GITHUB_WORKFLOW_DISPATCH_URL = "https://api.github.com/repos/dariafreshovich-coder/college-schedule-bot/actions/workflows/update_schedule.yml/dispatches";
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=53.76&longitude=87.14&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max,weather_code&forecast_days=3&timezone=Asia%2FNovokuznetsk";
 const NAVIGATION = {
   today: "Сейчас",
@@ -136,6 +137,9 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if (controller.cron === "*/15 * * * *") {
+      // Cloudflare Cron starts the updater automatically. GitHub's own
+      // scheduled events remain as a fallback, but are not relied upon.
+      ctx.waitUntil(requestScheduleUpdate(env));
       ctx.waitUntil(checkForScheduleChanges(env));
     }
   },
@@ -1710,6 +1714,31 @@ function flattenScheduleSnapshots(data) {
   }
 
   return snapshots;
+}
+
+async function requestScheduleUpdate(env) {
+  if (!env.GITHUB_ACTIONS_TOKEN) {
+    console.warn("schedule update dispatch skipped: GITHUB_ACTIONS_TOKEN is not configured");
+    return;
+  }
+  try {
+    const response = await fetch(GITHUB_WORKFLOW_DISPATCH_URL, {
+      method: "POST",
+      headers: {
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "User-Agent": "college-schedule-bot",
+        "X-GitHub-Api-Version": "2022-11-28",
+        Authorization: `Bearer ${env.GITHUB_ACTIONS_TOKEN}`,
+      },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    if (!response.ok) {
+      console.error("schedule update dispatch failed", response.status, await response.text());
+    }
+  } catch (error) {
+    console.error("schedule update dispatch error", error);
+  }
 }
 
 async function checkForScheduleChanges(env) {
