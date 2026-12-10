@@ -21,6 +21,7 @@ const TELEGRAM_CAPTION_LIMIT = 1024;
 const SCHEDULE_MEMORY_CACHE_MS = 30_000;
 const WEATHER_CACHE_MS = 5 * 60_000;
 const WEATHER_ERROR_CACHE_MS = 60_000;
+const SENSOR_MAX_AGE_MS = 3 * 60_000;
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=53.76&longitude=87.14&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max,weather_code&forecast_days=3&timezone=Asia%2FNovokuznetsk";
 const NAVIGATION = {
   today: "Сейчас",
@@ -35,6 +36,7 @@ const NAVIGATION = {
 };
 const SCHEDULE_BACK_BUTTON = { text: "⬅️ Назад к расписанию", callback_data: "s:b" };
 let userColumnsReady = false;
+let sensorTableReady = false;
 let cachedSchedule;
 let cachedWeather = { value: null, expires: 0 };
 
@@ -103,6 +105,10 @@ export default {
 
     if (request.method === "GET" && ["/", "/health"].includes(url.pathname)) {
       return new Response("ok");
+    }
+
+    if (request.method === "POST" && url.pathname === "/sensor") {
+      return receiveSensorReading(request, env);
     }
 
     if (request.method === "POST" && url.pathname === "/telegram") {
@@ -391,7 +397,7 @@ async function showSchedule(env, chatId, userId, data, day, { privateChat = fals
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const weatherLine = await loadWeatherLine(selected, timezone);
+  const weatherLine = await loadWeatherLine(env, selected, timezone);
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const offset = selected.iso === localDate(1, timezone).iso ? 1 : 0;
@@ -434,7 +440,7 @@ async function editSchedule(env, chatId, messageId, userId, data, day, notice = 
   }
   const timezone = env.TIMEZONE || "Asia/Novokuznetsk";
   const selected = typeof day === "number" ? localDate(day, timezone) : day;
-  const weatherLine = await loadWeatherLine(selected, timezone);
+  const weatherLine = await loadWeatherLine(env, selected, timezone);
   const scheduleText = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${scheduleText}` : scheduleText;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
@@ -457,7 +463,7 @@ async function editSavedSchedule(env, chatId, messageId, userId, data, notice = 
     return;
   }
   const offset = Number(user?.schedule_offset) === 1 ? 1 : 0;
-  const weatherLine = await loadWeatherLine(selected, timezone);
+  const weatherLine = await loadWeatherLine(env, selected, timezone);
   const schedule = formatSchedule(data, group, selected, timezone, new Date().toISOString(), new Map(), weatherLine);
   const text = notice ? `${notice}\n\n${schedule}` : schedule;
   const result = await editMessage(env, chatId, messageId, text, mainKeyboard(Boolean(user?.notifications), selected));
@@ -781,7 +787,145 @@ async function loadSchedule(env, forceRefresh) {
   return initialSchedule;
 }
 
-async function loadWeatherLine(selected, timezone = "Asia/Novokuznetsk") {
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+async function receiveSensorReading(request, env) {
+  if (!env.SENSOR_TOKEN) {
+    return jsonResponse({ ok: false, error: "sensor endpoint is not configured" }, 503);
+  }
+  if (request.headers.get("Authorization") !== `Bearer ${env.SENSOR_TOKEN}`) {
+    return jsonResponse({ ok: false, error: "unauthorized" }, 401);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "invalid JSON" }, 400);
+  }
+
+  const reading = normalizeSensorReading(payload);
+  if (!reading) {
+    return jsonResponse({ ok: false, error: "invalid sensor payload" }, 422);
+  }
+
+  const receivedAt = new Date().toISOString();
+  try {
+    await ensureSensorTable(env);
+    await env.DB.prepare(
+      `INSERT INTO weather_sensor_state
+        (id, temperature_c, status, updated_at, last_valid_temperature_c, last_valid_at, port, detail, received_at)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         temperature_c = excluded.temperature_c,
+         status = excluded.status,
+         updated_at = excluded.updated_at,
+         last_valid_temperature_c = excluded.last_valid_temperature_c,
+         last_valid_at = excluded.last_valid_at,
+         port = excluded.port,
+         detail = excluded.detail,
+         received_at = excluded.received_at`,
+    )
+      .bind(
+        reading.temperature,
+        reading.status,
+        reading.updatedAt,
+        reading.lastValidTemperature,
+        reading.lastValidAt,
+        reading.port,
+        reading.detail,
+        receivedAt,
+      )
+      .run();
+  } catch (error) {
+    console.error("sensor reading save error", error);
+    return jsonResponse({ ok: false, error: "storage error" }, 500);
+  }
+
+  return jsonResponse({ ok: true, received_at: receivedAt });
+}
+
+function normalizeSensorReading(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const status = typeof value.status === "string" ? value.status.trim().slice(0, 32) : "";
+  if (!status) return null;
+
+  const temperature = nullableNumber(value.temperature_c);
+  const lastValidTemperature = nullableNumber(value.last_valid_temperature_c);
+  if (
+    (temperature !== null && (temperature < -100 || temperature > 150)) ||
+    (lastValidTemperature !== null && (lastValidTemperature < -100 || lastValidTemperature > 150))
+  ) {
+    return null;
+  }
+
+  return {
+    temperature,
+    status,
+    updatedAt: nullableText(value.updated_at, 80),
+    lastValidTemperature,
+    lastValidAt: nullableText(value.last_valid_at, 80),
+    port: nullableText(value.port, 32),
+    detail: nullableText(value.detail, 500),
+  };
+}
+
+function nullableNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function nullableText(value, maxLength) {
+  if (value === null || value === undefined || value === "") return null;
+  return String(value).slice(0, maxLength);
+}
+
+async function ensureSensorTable(env) {
+  if (sensorTableReady) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS weather_sensor_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      temperature_c REAL,
+      status TEXT NOT NULL,
+      updated_at TEXT,
+      last_valid_temperature_c REAL,
+      last_valid_at TEXT,
+      port TEXT,
+      detail TEXT,
+      received_at TEXT NOT NULL
+    )`,
+  ).run();
+  sensorTableReady = true;
+}
+
+async function loadSensorTemperature(env) {
+  try {
+    await ensureSensorTable(env);
+    const row = await env.DB.prepare(
+      "SELECT temperature_c, status, updated_at, received_at FROM weather_sensor_state WHERE id = 1",
+    ).first();
+    const temperature = Number(row?.temperature_c);
+    if (String(row?.status || "").toLowerCase() !== "ok" || !Number.isFinite(temperature)) return null;
+
+    const sensorUpdatedAt = Date.parse(row?.updated_at || row?.received_at || "");
+    if (!Number.isFinite(sensorUpdatedAt) || Date.now() - sensorUpdatedAt > SENSOR_MAX_AGE_MS) return null;
+    return temperature;
+  } catch (error) {
+    console.warn("sensor reading load failed", error?.message || error);
+    return null;
+  }
+}
+
+async function loadWeatherLine(env, selected, timezone = "Asia/Novokuznetsk") {
   const now = Date.now();
   let value = null;
   if (cachedWeather.expires > now) {
@@ -812,7 +956,8 @@ async function loadWeatherLine(selected, timezone = "Asia/Novokuznetsk") {
 
   const targetDate = selected?.iso || localDate(0, timezone).iso;
   if (targetDate === localDate(0, timezone).iso) {
-    const temperature = Number(value.current?.temperature_2m);
+    const sensorTemperature = await loadSensorTemperature(env);
+    const temperature = sensorTemperature ?? Number(value.current?.temperature_2m);
     const weatherCode = Number(value.current?.weather_code);
     if (!Number.isFinite(temperature) || !Number.isFinite(weatherCode)) return null;
     return `${weatherIcon(weatherCode)} ${formatTemperature(temperature)} сейчас`;
@@ -840,9 +985,9 @@ function weatherIcon(code) {
 }
 
 function formatTemperature(value) {
-  const rounded = Math.round(value);
+  const rounded = Math.round(value * 10) / 10;
   const sign = rounded < 0 ? "−" : rounded > 0 ? "+" : "";
-  return `${sign}${Math.abs(rounded)}°`;
+  return `${sign}${Math.abs(rounded).toFixed(1)}°`;
 }
 
 function normalizeKey(value) {
@@ -1749,7 +1894,7 @@ async function refreshSavedScheduleMessages(env, data, checkedAt, pendingEvents)
     const offset = Number(user.schedule_offset) === 1 ? 1 : 0;
     const fallbackDate = localDate(offset, timezone);
     const selected = dateFromIso(user.schedule_selected_date) || fallbackDate;
-    const weatherLine = await loadWeatherLine(selected, timezone);
+    const weatherLine = await loadWeatherLine(env, selected, timezone);
     if (!user.schedule_selected_date) {
       await env.DB.prepare("UPDATE users SET schedule_selected_date = ? WHERE telegram_id = ?")
         .bind(selected.iso, String(user.telegram_id))
