@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T14:15:29.417706Z",
+  "generated_at": "2026-12-11T01:45:31.103553Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -8693,7 +8693,7 @@
         },
         "3": {
           "subject": "Информатика",
-          "room": "34",
+          "room": "",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -9251,7 +9251,7 @@
         },
         "2": {
           "subject": "МДК 05.01",
-          "room": "уч.к",
+          "room": "",
           "teacher": "Якушенко О.А.",
           "changed": false,
           "cancelled": false,
@@ -9837,7 +9837,7 @@
         },
         "4": {
           "subject": "Инф. В ПД",
-          "room": "34",
+          "room": "",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -10205,7 +10205,7 @@
         },
         "4": {
           "subject": "История",
-          "room": "405",
+          "room": "403",
           "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
@@ -10536,6 +10536,45 @@
             "change_from": ""
           },
           "old_description": "Обществознание (Горобец Т.Ю.)"
+        }
+      },
+      "пк1-24/3": {
+        "4": {
+          "lesson": {
+            "subject": "История",
+            "room": "405",
+            "teacher": "Сибирякова Т.С.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Инф.в пд (Харитонова С.В.)"
+        }
+      },
+      "ст1-26/2": {
+        "3": {
+          "lesson": {
+            "subject": "Обществознание",
+            "room": "305/2",
+            "teacher": "Куковинец М.С.",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "Информатика (Харитонова С.В.)"
+        }
+      },
+      "тг1-25/4": {
+        "2": {
+          "lesson": {
+            "subject": "Ин.яз в пд",
+            "room": "202",
+            "teacher": "Емельянова Т.Г",
+            "changed": false,
+            "cancelled": false,
+            "change_from": ""
+          },
+          "old_description": "МДК 05.01 (Якушенко О.А.)"
         }
       }
     }
