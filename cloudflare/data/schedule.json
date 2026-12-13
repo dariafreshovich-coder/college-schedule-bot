@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:30:27.005518Z",
+  "generated_at": "2026-12-13T05:45:23.337380Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -752,9 +752,9 @@
           "change_from": ""
         },
         "3": {
-          "subject": "Физика",
-          "room": "10",
-          "teacher": "Моисеев В.В.",
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Саукайтис И.К.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -4169,6 +4169,14 @@
           "subject": "Математика",
           "room": "",
           "teacher": "Головина И.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Физика",
+          "room": "",
+          "teacher": "Моисеев В.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
