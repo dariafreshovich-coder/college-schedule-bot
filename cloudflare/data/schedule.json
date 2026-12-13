@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T13:15:29.354604Z",
+  "generated_at": "2026-12-13T05:30:27.005518Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -752,9 +752,9 @@
           "change_from": ""
         },
         "3": {
-          "subject": "Иностранный язык",
+          "subject": "Физика",
           "room": "10",
-          "teacher": "Алымова Н.Н.",
+          "teacher": "Моисеев В.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -1810,6 +1810,58 @@
           "change_from": ""
         }
       },
+      "пк1-23/2": {
+        "3": {
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Васильченко М.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Предпр.деятельн.",
+          "room": "29",
+          "teacher": "Михеева Е.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Разговоры о важном",
+          "room": "301",
+          "teacher": "Колесникова А.С.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пк-23/к": {
+        "3": {
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Васильченко М.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Предпр.деятельн.",
+          "room": "29",
+          "teacher": "Михеева Е.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Разговоры о важном",
+          "room": "а.зал",
+          "teacher": "Харитонова С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "ст1-26/5": {
         "3": {
           "subject": "География",
@@ -2382,58 +2434,6 @@
           "change_from": ""
         }
       },
-      "пк1-23/2": {
-        "4": {
-          "subject": "Предпр.деятельн.",
-          "room": "29",
-          "teacher": "Михеева Е.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Разговоры о важном",
-          "room": "301",
-          "teacher": "Колесникова А.С.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "6": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Васильченко М.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пк-23/к": {
-        "4": {
-          "subject": "Предпр.деятельн.",
-          "room": "29",
-          "teacher": "Михеева Е.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Разговоры о важном",
-          "room": "а.зал",
-          "teacher": "Харитонова С.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "6": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Васильченко М.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "пд1-24/3": {
         "4": {
           "subject": "МДК 01.01",
@@ -2821,14 +2821,6 @@
           "subject": "География",
           "room": "305/2",
           "teacher": "Куковинец М.С.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "Иностранный язык",
-          "room": "10",
-          "teacher": "Алымова Н.Н.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -4164,6 +4156,24 @@
           "change_from": ""
         }
       },
+      "т1-26": {
+        "3": {
+          "subject": "Иностранный язык",
+          "room": "",
+          "teacher": "Алымова Н.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Математика",
+          "room": "",
+          "teacher": "Головина И.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "тп1-24": {
         "3": {
           "subject": "Физкультура",
@@ -4509,24 +4519,6 @@
           "subject": "Ин.яз в ПД",
           "room": "305/2",
           "teacher": "Ковтун Е.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "т1-26": {
-        "4": {
-          "subject": "Математика",
-          "room": "",
-          "teacher": "Головина И.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Физика",
-          "room": "",
-          "teacher": "Моисеев В.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -8798,6 +8790,40 @@
           "change_from": ""
         }
       },
+      "ст1-26/4": {
+        "1": {
+          "subject": "Иностранный язык",
+          "room": "",
+          "teacher": "Алымова Н.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "2": {
+          "subject": "Информатика",
+          "room": "34",
+          "teacher": "Харитонова С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "МДК 01.01",
+          "room": "201",
+          "teacher": "Чернякова А.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "История",
+          "room": "405/2",
+          "teacher": "Сибирякова Т.С.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "ст1-25/4": {
         "1": {
           "subject": "Практика",
@@ -9571,32 +9597,6 @@
           "subject": "Практика",
           "room": "",
           "teacher": "",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "ст1-26/4": {
-        "2": {
-          "subject": "Информатика",
-          "room": "34",
-          "teacher": "Харитонова С.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "МДК 01.01",
-          "room": "201",
-          "teacher": "Чернякова А.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "История",
-          "room": "405/2",
-          "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
