@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T02:15:24.832409Z",
+  "generated_at": "2026-12-14T02:45:33.896725Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -191,22 +191,6 @@
           "subject": "Физика",
           "room": "305",
           "teacher": "Ильящук Н.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -2894,48 +2878,6 @@
           "change_from": ""
         }
       },
-      "пкд1-26/1": {
-        "1": {
-          "subject": "ДПО",
-          "room": "",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "2": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "Орг.хранения",
-          "room": "лаб",
-          "teacher": "Старцева О.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Русский язык",
-          "room": "210",
-          "teacher": "Усольцева А.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Химия",
-          "room": "106",
-          "teacher": "Фомичев М.Н.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "пкд1-26/2": {
         "1": {
           "subject": "Русский язык",
@@ -4047,6 +3989,32 @@
           "subject": "Математика",
           "room": "",
           "teacher": "Ермалюк К.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пкд1-26/1": {
+        "3": {
+          "subject": "Орг.хранения",
+          "room": "лаб",
+          "teacher": "Старцева О.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Русский язык",
+          "room": "210",
+          "teacher": "Усольцева А.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Химия",
+          "room": "106",
+          "teacher": "Фомичев М.Н.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5622,22 +5590,6 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
-        },
-        "4": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
         }
       },
       "пкд1-25/1": {
@@ -6593,22 +6545,6 @@
           "subject": "История",
           "room": "305",
           "teacher": "Сибирякова Т.С",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -8555,22 +8491,6 @@
           "subject": "Математика",
           "room": "с.зал",
           "teacher": "Боровая В.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "ДПО",
-          "room": "лаб",
-          "teacher": "Карявцева Л.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
