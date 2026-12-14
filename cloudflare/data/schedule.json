@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:45:23.337380Z",
+  "generated_at": "2026-12-14T02:15:24.832409Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -400,9 +400,9 @@
       },
       "ст1-26/4": {
         "1": {
-          "subject": "Информатика",
+          "subject": "АСУ",
           "room": "34",
-          "teacher": "Харитонова С.В.",
+          "teacher": "Крестина И.И.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -427,14 +427,6 @@
           "subject": "Математика",
           "room": "406",
           "teacher": "Ашпина О.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "АСУ",
-          "room": "30",
-          "teacher": "Крестина И.И.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -1357,7 +1349,7 @@
         },
         "3": {
           "subject": "Информатика",
-          "room": "34",
+          "room": "",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -1667,7 +1659,7 @@
         },
         "5": {
           "subject": "ИКТ",
-          "room": "34",
+          "room": "дист",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -1745,7 +1737,7 @@
       "пк1-24/2": {
         "3": {
           "subject": "Инф. В ПД",
-          "room": "34",
+          "room": "дист",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -1889,7 +1881,7 @@
         },
         "6": {
           "subject": "Информатика",
-          "room": "34",
+          "room": "дист",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
