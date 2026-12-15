@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T09:15:25.445920Z",
+  "generated_at": "2026-12-15T09:30:28.016620Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -3763,7 +3763,7 @@
       "тг1-24/1": {
         "2": {
           "subject": "Менеджмент",
-          "room": "8",
+          "room": "",
           "teacher": "Головина Ю.В.",
           "changed": false,
           "cancelled": false,
@@ -3781,7 +3781,7 @@
       "тг1-24/3": {
         "2": {
           "subject": "Менеджмент",
-          "room": "8",
+          "room": "",
           "teacher": "Головина Ю.В.",
           "changed": false,
           "cancelled": false,
@@ -3807,7 +3807,7 @@
         },
         "3": {
           "subject": "МДК 04.01",
-          "room": "8",
+          "room": "",
           "teacher": "Головина Ю.В.",
           "changed": false,
           "cancelled": false,
@@ -3815,7 +3815,7 @@
         },
         "4": {
           "subject": "Менеджмент",
-          "room": "8",
+          "room": "дист",
           "teacher": "Головина Ю.В.",
           "changed": false,
           "cancelled": false,
@@ -4425,7 +4425,7 @@
         },
         "4": {
           "subject": "МДК 05.02",
-          "room": "32",
+          "room": "",
           "teacher": "Серебрякова Е.Н.",
           "changed": false,
           "cancelled": false,
@@ -4553,7 +4553,7 @@
         },
         "2": {
           "subject": "Охрана труда",
-          "room": "уч.р",
+          "room": "107",
           "teacher": "Иншакова Е.В.",
           "changed": false,
           "cancelled": false,
@@ -4561,7 +4561,7 @@
         },
         "3": {
           "subject": "История",
-          "room": "",
+          "room": "405/2",
           "teacher": "Сибирякова Т.С",
           "changed": false,
           "cancelled": false,
@@ -4571,7 +4571,7 @@
       "пк1-26/2": {
         "1": {
           "subject": "Охрана труда",
-          "room": "210/2",
+          "room": "107",
           "teacher": "Иншакова Е.В.",
           "changed": false,
           "cancelled": false,
@@ -4587,7 +4587,7 @@
         },
         "3": {
           "subject": "Осн.товароведения",
-          "room": "29/1",
+          "room": "26",
           "teacher": "Савинова Н.А.",
           "changed": false,
           "cancelled": false,
@@ -4604,17 +4604,17 @@
           "change_from": ""
         },
         "2": {
-          "subject": "Орг.обслуживания",
-          "room": "",
-          "teacher": "Кудрявцев А.П.",
+          "subject": "Физика",
+          "room": "305",
+          "teacher": "Ильящук Н.А.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
-          "subject": "Физика",
-          "room": "305",
-          "teacher": "Ильящук Н.А.",
+          "subject": "Орг.обслуживания",
+          "room": "уч.р",
+          "teacher": "Кудрявцев А.П.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -4673,7 +4673,7 @@
       "пк1-23/1": {
         "1": {
           "subject": "МДК 05.02 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Шведова Н.В.",
           "changed": false,
           "cancelled": false,
@@ -4681,7 +4681,7 @@
         },
         "2": {
           "subject": "МДК 05.02 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Шведова Н.В.",
           "changed": false,
           "cancelled": false,
@@ -4689,7 +4689,7 @@
         },
         "3": {
           "subject": "МДК 05.02 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Шведова Н.В.",
           "changed": false,
           "cancelled": false,
@@ -4707,7 +4707,7 @@
         },
         "2": {
           "subject": "АСУ",
-          "room": "305/2",
+          "room": "34",
           "teacher": "Крестина И.И.",
           "changed": false,
           "cancelled": false,
@@ -4733,7 +4733,7 @@
         },
         "3": {
           "subject": "Сервис.деятельн.",
-          "room": "305/2",
+          "room": "201",
           "teacher": "Чернякова А.А.",
           "changed": false,
           "cancelled": false,
@@ -4769,7 +4769,7 @@
       "ст1-26/5": {
         "1": {
           "subject": "Информатика",
-          "room": "34",
+          "room": "дист",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -4793,7 +4793,7 @@
         },
         "4": {
           "subject": "Иностранный язык",
-          "room": "",
+          "room": "10",
           "teacher": "Алымова Н.Н.",
           "changed": false,
           "cancelled": false,
@@ -4802,24 +4802,24 @@
       },
       "ст1-25/1": {
         "1": {
-          "subject": "Литература",
-          "room": "106",
-          "teacher": "Усольцева А.В.",
+          "subject": "Психология",
+          "room": "дист",
+          "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "2": {
-          "subject": "Психология",
-          "room": "106",
-          "teacher": "Кондрашкова Т.В.",
+          "subject": "Литература",
+          "room": "211",
+          "teacher": "Усольцева А.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
           "subject": "Ин.яз в ПД",
-          "room": "",
+          "room": "33",
           "teacher": "Ковтун Е.Е.",
           "changed": false,
           "cancelled": false,
@@ -4828,24 +4828,24 @@
       },
       "ст1-25/2": {
         "1": {
-          "subject": "Ин.яз в ПД",
-          "room": "",
-          "teacher": "Ковтун Е.Е.",
+          "subject": "Психология",
+          "room": "дист",
+          "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "2": {
-          "subject": "Психология",
-          "room": "10",
-          "teacher": "Кондрашкова Т.В.",
+          "subject": "Ин.яз в ПД",
+          "room": "402/2",
+          "teacher": "Ковтун Е.Е.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
           "subject": "Трансп.география",
-          "room": "с.зал",
+          "room": "305/2",
           "teacher": "Куковинец М.С.",
           "changed": false,
           "cancelled": false,
@@ -4863,7 +4863,7 @@
       "ст1-25/3": {
         "1": {
           "subject": "Литература",
-          "room": "",
+          "room": "211",
           "teacher": "Коновалова О.В.",
           "changed": false,
           "cancelled": false,
@@ -4871,7 +4871,7 @@
         },
         "2": {
           "subject": "Литература",
-          "room": "",
+          "room": "210/2",
           "teacher": "Коновалова О.В.",
           "changed": false,
           "cancelled": false,
@@ -4921,7 +4921,7 @@
       "пкд1-26/1": {
         "1": {
           "subject": "Тех.оснащение",
-          "room": "с.зал",
+          "room": "22",
           "teacher": "Бирюков В.Е.",
           "changed": false,
           "cancelled": false,
@@ -4929,7 +4929,7 @@
         },
         "2": {
           "subject": "История",
-          "room": "305",
+          "room": "305/2",
           "teacher": "Брылев Д.А.",
           "changed": false,
           "cancelled": false,
@@ -4965,6 +4965,24 @@
           "subject": "Физкультура",
           "room": "с.зал",
           "teacher": "Пелих С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пкд1-25/1": {
+        "1": {
+          "subject": "Химия",
+          "room": "106",
+          "teacher": "Фомичев М.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "2": {
+          "subject": "Обществознание",
+          "room": "36",
+          "teacher": "Горобец Т.Ю.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5029,7 +5047,7 @@
         },
         "3": {
           "subject": "Информатика",
-          "room": "34",
+          "room": "дист",
           "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
@@ -5039,7 +5057,7 @@
       "пд1-26/3": {
         "1": {
           "subject": "Химия",
-          "room": "",
+          "room": "301",
           "teacher": "Гальцева Н.В.",
           "changed": false,
           "cancelled": false,
@@ -5065,7 +5083,7 @@
       "пд1-26/4": {
         "1": {
           "subject": "История",
-          "room": "211",
+          "room": "401",
           "teacher": "Брылев Д.А.",
           "changed": false,
           "cancelled": false,
@@ -5082,25 +5100,25 @@
       },
       "пд1-26/5": {
         "1": {
-          "subject": "История",
-          "room": "406",
-          "teacher": "Толкачев А.Е.",
+          "subject": "Русский язык",
+          "room": "210/2",
+          "teacher": "Коновалова О.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "2": {
           "subject": "Химия",
-          "room": "406",
+          "room": "106",
           "teacher": "Фомичев М.Н.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
-          "subject": "Русский язык",
-          "room": "",
-          "teacher": "Коновалова О.В.",
+          "subject": "История",
+          "room": "405",
+          "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5127,7 +5145,7 @@
       "пд1-25/2": {
         "1": {
           "subject": "Администр.право",
-          "room": "401",
+          "room": "37/1",
           "teacher": "Лагасюк Л.Л.",
           "changed": false,
           "cancelled": false,
@@ -5135,7 +5153,7 @@
         },
         "2": {
           "subject": "Уголовное право",
-          "room": "33",
+          "room": "37/1",
           "teacher": "Лагасюк Л.Л.",
           "changed": false,
           "cancelled": false,
@@ -5169,7 +5187,7 @@
         },
         "3": {
           "subject": "МДК 01.02",
-          "room": "",
+          "room": "37",
           "teacher": "Саукайтис И.К.",
           "changed": false,
           "cancelled": false,
@@ -5235,7 +5253,7 @@
         },
         "3": {
           "subject": "География",
-          "room": "",
+          "room": "библ",
           "teacher": "Колесникова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -5245,7 +5263,7 @@
       "тг1-26/3": {
         "1": {
           "subject": "МДК 03.01",
-          "room": "",
+          "room": "уч.к",
           "teacher": "Гаврилова К.Н.",
           "changed": false,
           "cancelled": false,
@@ -5289,7 +5307,7 @@
         },
         "2": {
           "subject": "Химия",
-          "room": "22",
+          "room": "28",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -5299,7 +5317,7 @@
       "тг1-25/3": {
         "1": {
           "subject": "Физкультура",
-          "room": "",
+          "room": "с.зал",
           "teacher": "Васильченко М.В.",
           "changed": false,
           "cancelled": false,
@@ -5334,9 +5352,9 @@
       },
       "тдк1-26/1": {
         "1": {
-          "subject": "Обществознание",
-          "room": "",
-          "teacher": "Бланкина А.К.",
+          "subject": "История",
+          "room": "405",
+          "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5350,9 +5368,9 @@
           "change_from": ""
         },
         "3": {
-          "subject": "История",
-          "room": "",
-          "teacher": "Толкачев А.Е.",
+          "subject": "Обществознание",
+          "room": "106",
+          "teacher": "Бланкина А.К.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5421,7 +5439,7 @@
       "б1-26/1": {
         "1": {
           "subject": "Осн.бух.учета",
-          "room": "",
+          "room": "30",
           "teacher": "Саттарова В.Р",
           "changed": false,
           "cancelled": false,
@@ -5429,7 +5447,7 @@
         },
         "2": {
           "subject": "Осн.бух.учета",
-          "room": "30/1",
+          "room": "30",
           "teacher": "Саттарова В.Р",
           "changed": false,
           "cancelled": false,
@@ -5481,7 +5499,7 @@
         },
         "3": {
           "subject": "Ин.яз в ПД",
-          "room": "37/1",
+          "room": "10",
           "teacher": "Алымова Н.Н.",
           "changed": false,
           "cancelled": false,
@@ -5516,6 +5534,32 @@
           "change_from": ""
         }
       },
+      "пк-23/к": {
+        "2": {
+          "subject": "МДК 06.01",
+          "room": "11",
+          "teacher": "Воронова Н.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Предпр.деятельн.",
+          "room": "29",
+          "teacher": "Михеева Е.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "ПОПД",
+          "room": "211",
+          "teacher": "Калмыкова И.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "ст1-26/4": {
         "2": {
           "subject": "ДПО",
@@ -5527,7 +5571,7 @@
         },
         "3": {
           "subject": "АСУ",
-          "room": "405/2",
+          "room": "34",
           "teacher": "Крестина И.И.",
           "changed": false,
           "cancelled": false,
@@ -5553,7 +5597,7 @@
       "пкд1-26/2": {
         "2": {
           "subject": "Тех.оснащение",
-          "room": "20",
+          "room": "29",
           "teacher": "Бирюков В.Е.",
           "changed": false,
           "cancelled": false,
@@ -5561,26 +5605,76 @@
         },
         "3": {
           "subject": "Математика",
-          "room": "107",
+          "room": "401",
           "teacher": "Жарикова Е.О.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         }
       },
-      "пкд1-25/1": {
+      "пкд1-23/1": {
         "2": {
-          "subject": "Обществознание",
-          "room": "36",
-          "teacher": "Горобец Т.Ю.",
+          "subject": "Ин.яз в пд",
+          "room": "10",
+          "teacher": "Алымова Н.Н.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
-          "subject": "Химия",
-          "room": "106",
-          "teacher": "Фомичев М.Н.",
+          "subject": "Осн.экономики",
+          "room": "30/1",
+          "teacher": "Иншакова Е.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Экологич.основы",
+          "room": "29",
+          "teacher": "Колесникова Т.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "История",
+          "room": "303",
+          "teacher": "Веселова Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пкд1-23/2": {
+        "2": {
+          "subject": "Ин.яз в пд",
+          "room": "10",
+          "teacher": "Алымова Н.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Осн.экономики",
+          "room": "30/1",
+          "teacher": "Иншакова Е.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Экологич.основы",
+          "room": "29",
+          "teacher": "Колесникова Т.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "История",
+          "room": "303",
+          "teacher": "Веселова Т.Б.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5589,7 +5683,7 @@
       "т1-25": {
         "2": {
           "subject": "Орг.обслуживания",
-          "room": "",
+          "room": "уч.р",
           "teacher": "Кудрявцев А.П.",
           "changed": false,
           "cancelled": false,
@@ -5623,7 +5717,7 @@
       "тп1-24": {
         "2": {
           "subject": "Физкультура",
-          "room": "",
+          "room": "с.зал",
           "teacher": "Плюснина С.Н.",
           "changed": false,
           "cancelled": false,
@@ -5649,7 +5743,7 @@
       "пд2-26": {
         "2": {
           "subject": "История России",
-          "room": "",
+          "room": "303",
           "teacher": "Веселова Т.Б.",
           "changed": false,
           "cancelled": false,
@@ -5657,7 +5751,7 @@
         },
         "3": {
           "subject": "Криминология",
-          "room": "33",
+          "room": "403",
           "teacher": "Лагасюк Л.Л.",
           "changed": false,
           "cancelled": false,
@@ -5691,7 +5785,7 @@
         },
         "3": {
           "subject": "МДК 01.06",
-          "room": "37",
+          "room": "306",
           "teacher": "Паксеев Н.И.",
           "changed": false,
           "cancelled": false,
@@ -5699,8 +5793,34 @@
         },
         "4": {
           "subject": "МДК 01.01",
-          "room": "",
+          "room": "306",
           "teacher": "Паксеев Н.И.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "м1-24": {
+        "2": {
+          "subject": "МДК 01.01",
+          "room": "22",
+          "teacher": "Журавлев Н.О.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "МДК 03.02",
+          "room": "22",
+          "teacher": "Журавлев Н.О.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "МДК 03.02",
+          "room": "22",
+          "teacher": "Журавлев Н.О.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5735,7 +5855,7 @@
         },
         "3": {
           "subject": "Математика",
-          "room": "28",
+          "room": "304",
           "teacher": "Ермалюк К.Е.",
           "changed": false,
           "cancelled": false,
@@ -5743,7 +5863,7 @@
         },
         "4": {
           "subject": "Биология",
-          "room": "",
+          "room": "106",
           "teacher": "Фомичев М.Н.",
           "changed": false,
           "cancelled": false,
@@ -5753,7 +5873,7 @@
       "тдк1-26/3": {
         "2": {
           "subject": "Математика",
-          "room": "211",
+          "room": "406",
           "teacher": "Жарикова Е.О.",
           "changed": false,
           "cancelled": false,
@@ -5779,7 +5899,7 @@
       "пк1-24/2": {
         "3": {
           "subject": "Осн.экономики",
-          "room": "",
+          "room": "211",
           "teacher": "Калмыкова И.А.",
           "changed": false,
           "cancelled": false,
@@ -5795,7 +5915,7 @@
         },
         "5": {
           "subject": "Математика",
-          "room": "",
+          "room": "403",
           "teacher": "Головина И.А.",
           "changed": false,
           "cancelled": false,
@@ -5812,17 +5932,17 @@
           "change_from": ""
         },
         "4": {
-          "subject": "Инф. В ПД",
-          "room": "403",
-          "teacher": "Харитонова С.В.",
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Пелих С.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "5": {
-          "subject": "Физкультура",
-          "room": "",
-          "teacher": "Пелих С.В.",
+          "subject": "Инф. В ПД",
+          "room": "дист",
+          "teacher": "Харитонова С.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5831,7 +5951,7 @@
       "пк1-23/2": {
         "3": {
           "subject": "Предпр.деятельн.",
-          "room": "",
+          "room": "29",
           "teacher": "Михеева Е.А.",
           "changed": false,
           "cancelled": false,
@@ -5839,26 +5959,8 @@
         },
         "4": {
           "subject": "БЖД",
-          "room": "",
+          "room": "402/2",
           "teacher": "Коптяева Я.Ю.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пк-23/к": {
-        "3": {
-          "subject": "Предпр.деятельн.",
-          "room": "",
-          "teacher": "Михеева Е.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "ПОПД",
-          "room": "",
-          "teacher": "Калмыкова И.А.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5867,7 +5969,7 @@
       "пкд1-26/4": {
         "3": {
           "subject": "Орг.хранения",
-          "room": "уч.р",
+          "room": "305",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -5893,7 +5995,7 @@
       "пкд1-26/5": {
         "3": {
           "subject": "Тех.оснащение",
-          "room": "",
+          "room": "20",
           "teacher": "Бирюков В.Е.",
           "changed": false,
           "cancelled": false,
@@ -5911,7 +6013,7 @@
       "пкд1-25/2": {
         "3": {
           "subject": "МДК 07.01 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Соловьева Н.Г.",
           "changed": false,
           "cancelled": false,
@@ -5919,7 +6021,7 @@
         },
         "4": {
           "subject": "МДК 07.01 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Соловьева Н.Г.",
           "changed": false,
           "cancelled": false,
@@ -5927,7 +6029,7 @@
         },
         "5": {
           "subject": "МДК 07.01 лаб.р.",
-          "room": "",
+          "room": "14",
           "teacher": "Соловьева Н.Г.",
           "changed": false,
           "cancelled": false,
@@ -5937,7 +6039,7 @@
       "пкд1-25/3": {
         "3": {
           "subject": "Химия",
-          "room": "",
+          "room": "28",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -5945,7 +6047,7 @@
         },
         "4": {
           "subject": "Химия",
-          "room": "22",
+          "room": "28",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -5953,78 +6055,8 @@
         },
         "5": {
           "subject": "Обществознание",
-          "room": "8",
+          "room": "29",
           "teacher": "Брылев Д.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пкд1-25/6": {
-        "3": {
-          "subject": "Ин.яз в ПД",
-          "room": "",
-          "teacher": "Бланкина А.К.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Обществознание",
-          "room": "",
-          "teacher": "Куковинец М.С.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пкд1-23/1": {
-        "3": {
-          "subject": "Осн.экономики",
-          "room": "",
-          "teacher": "Иншакова Е.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Экологич.основы",
-          "room": "",
-          "teacher": "Колесникова Т.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "История",
-          "room": "",
-          "teacher": "Веселова Т.Б.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пкд1-23/2": {
-        "3": {
-          "subject": "Осн.экономики",
-          "room": "",
-          "teacher": "Иншакова Е.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Экологич.основы",
-          "room": "",
-          "teacher": "Колесникова Т.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "История",
-          "room": "",
-          "teacher": "Веселова Т.Б.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -6033,7 +6065,7 @@
       "пкд1-23/3": {
         "3": {
           "subject": "МДК 03.02 лаб.р.",
-          "room": "",
+          "room": "дист",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -6041,7 +6073,7 @@
         },
         "4": {
           "subject": "МДК 03.02 лаб.р.",
-          "room": "",
+          "room": "дист",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -6049,7 +6081,7 @@
         },
         "5": {
           "subject": "МДК 03.02 лаб.р.",
-          "room": "",
+          "room": "дист",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -6058,17 +6090,17 @@
       },
       "т1-26": {
         "3": {
-          "subject": "Русский язык",
-          "room": "",
-          "teacher": "Усольцева А.В.",
+          "subject": "ОБЗР",
+          "room": "37/1",
+          "teacher": "Бакаев Д.А.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "4": {
-          "subject": "ОБЗР",
-          "room": "37/1",
-          "teacher": "Бакаев Д.А.",
+          "subject": "Русский язык",
+          "room": "210",
+          "teacher": "Усольцева А.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -6085,7 +6117,7 @@
       "пд1-25/3": {
         "3": {
           "subject": "Уголовное право",
-          "room": "401",
+          "room": "107",
           "teacher": "Григус В.В.",
           "changed": false,
           "cancelled": false,
@@ -6100,28 +6132,10 @@
           "change_from": ""
         }
       },
-      "пд1-24/2": {
-        "3": {
-          "subject": "МДК 01.04",
-          "room": "",
-          "teacher": "Сведенцев А.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "МДК 01.02",
-          "room": "404",
-          "teacher": "Саукайтис И.К.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "м1-25": {
         "3": {
           "subject": "Физкультура",
-          "room": "",
+          "room": "с.зал",
           "teacher": "Кабриль В.В.",
           "changed": false,
           "cancelled": false,
@@ -6129,7 +6143,7 @@
         },
         "4": {
           "subject": "Материаловедение",
-          "room": "20",
+          "room": "28",
           "teacher": "Бирюков В.Е.",
           "changed": false,
           "cancelled": false,
@@ -6144,36 +6158,10 @@
           "change_from": ""
         }
       },
-      "м1-24": {
-        "3": {
-          "subject": "МДК 03.02",
-          "room": "20",
-          "teacher": "Журавлев Н.О.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "МДК 03.02",
-          "room": "с.зал",
-          "teacher": "Журавлев Н.О.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "МДК 01.01",
-          "room": "20",
-          "teacher": "Журавлев Н.О.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "м1-23": {
         "3": {
           "subject": "БЖД",
-          "room": "30/1",
+          "room": "402/2",
           "teacher": "Коптяева Я.Ю.",
           "changed": false,
           "cancelled": false,
@@ -6181,7 +6169,7 @@
         },
         "4": {
           "subject": "Осн.философии",
-          "room": "402/2",
+          "room": "303",
           "teacher": "Веселова Т.Б.",
           "changed": false,
           "cancelled": false,
@@ -6225,7 +6213,7 @@
       "тг1-26/4": {
         "3": {
           "subject": "Сервис.деятельн.",
-          "room": "202",
+          "room": "29/1",
           "teacher": "Феклистова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -6233,7 +6221,7 @@
         },
         "4": {
           "subject": "История",
-          "room": "405",
+          "room": "404",
           "teacher": "Толкачев А.Е.",
           "changed": false,
           "cancelled": false,
@@ -6243,7 +6231,7 @@
       "тг1-24/2": {
         "3": {
           "subject": "МДК 02.04",
-          "room": "",
+          "room": "202",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -6251,7 +6239,7 @@
         },
         "4": {
           "subject": "МДК 04.01",
-          "room": "",
+          "room": "11",
           "teacher": "Головина Ю.В.",
           "changed": false,
           "cancelled": false,
@@ -6259,7 +6247,7 @@
         },
         "5": {
           "subject": "Физкультура",
-          "room": "",
+          "room": "с.зал",
           "teacher": "Кошкарева Н.В.",
           "changed": false,
           "cancelled": false,
@@ -6295,7 +6283,7 @@
       "б1-25/1": {
         "3": {
           "subject": "МДК 01.01",
-          "room": "",
+          "room": "30",
           "teacher": "Саттарова В.Р",
           "changed": false,
           "cancelled": false,
@@ -6303,7 +6291,7 @@
         },
         "4": {
           "subject": "МДК 01.01",
-          "room": "с.зал",
+          "room": "30",
           "teacher": "Саттарова В.Р",
           "changed": false,
           "cancelled": false,
@@ -6321,7 +6309,7 @@
       "спк-23/1": {
         "3": {
           "subject": "МДК 07.02",
-          "room": "405",
+          "room": "32",
           "teacher": "Старцева О.А.",
           "changed": false,
           "cancelled": false,
@@ -6329,7 +6317,7 @@
         },
         "4": {
           "subject": "МДК 07.02",
-          "room": "405",
+          "room": "32",
           "teacher": "Старцева О.А.",
           "changed": false,
           "cancelled": false,
@@ -6337,8 +6325,26 @@
         },
         "5": {
           "subject": "МДК 06.01",
-          "room": "",
+          "room": "405",
           "teacher": "Рогова И.Ю.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пкд1-25/6": {
+        "4": {
+          "subject": "Обществознание",
+          "room": "305/2",
+          "teacher": "Куковинец М.С.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Ин.яз в ПД",
+          "room": "305/2",
+          "teacher": "Бланкина А.К.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -6347,7 +6353,7 @@
       "тп1-23": {
         "4": {
           "subject": "Осн.экономики",
-          "room": "211",
+          "room": "30/1",
           "teacher": "Иншакова Е.В.",
           "changed": false,
           "cancelled": false,
@@ -6355,7 +6361,7 @@
         },
         "5": {
           "subject": "Осн.экономики",
-          "room": "37/1",
+          "room": "30/1",
           "teacher": "Иншакова Е.В.",
           "changed": false,
           "cancelled": false,
@@ -6365,7 +6371,7 @@
       "пд1-26/1": {
         "4": {
           "subject": "Обществознание",
-          "room": "8",
+          "room": "301",
           "teacher": "Брылев Д.А.",
           "changed": false,
           "cancelled": false,
@@ -6398,6 +6404,24 @@
           "change_from": ""
         }
       },
+      "пд1-24/2": {
+        "4": {
+          "subject": "МДК 01.02",
+          "room": "37",
+          "teacher": "Саукайтис И.К.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "МДК 01.04",
+          "room": "37",
+          "teacher": "Сведенцев А.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "тг1-25/4": {
         "4": {
           "subject": "МДК 05.01",
@@ -6409,7 +6433,7 @@
         },
         "5": {
           "subject": "Химия",
-          "room": "304",
+          "room": "28",
           "teacher": "Чижов А.А.",
           "changed": false,
           "cancelled": false,
@@ -6419,7 +6443,7 @@
       "тг1-24/1": {
         "4": {
           "subject": "МДК 02.04",
-          "room": "",
+          "room": "202",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -6427,7 +6451,7 @@
         },
         "5": {
           "subject": "МДК 02.04",
-          "room": "",
+          "room": "202",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -6437,7 +6461,7 @@
       "тг1-24/3": {
         "4": {
           "subject": "МДК 02.04",
-          "room": "",
+          "room": "202",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -6445,7 +6469,7 @@
         },
         "5": {
           "subject": "МДК 02.04",
-          "room": "",
+          "room": "202",
           "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
@@ -6473,7 +6497,7 @@
       "б1-25/3": {
         "4": {
           "subject": "История",
-          "room": "30",
+          "room": "405",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -6481,7 +6505,7 @@
         },
         "5": {
           "subject": "История",
-          "room": "405/2",
+          "room": "406",
           "teacher": "Сибирякова Т.С.",
           "changed": false,
           "cancelled": false,
@@ -7548,6 +7572,14 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
+        },
+        "5": {
+          "subject": "Ин.яз в пд",
+          "room": "",
+          "teacher": "Алымова Н.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
         }
       },
       "пкд1-23/2": {
@@ -7571,6 +7603,14 @@
           "subject": "История",
           "room": "",
           "teacher": "Веселова Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Ин.яз в пд",
+          "room": "",
+          "teacher": "Алымова Н.Н.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -8230,24 +8270,6 @@
           "change_from": ""
         }
       },
-      "тг1-24/2": {
-        "3": {
-          "subject": "МДК 02.04",
-          "room": "",
-          "teacher": "Емельянова Т.Г.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "МДК 01.03",
-          "room": "",
-          "teacher": "Емельянова Т.Г.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "тдк1-26/3": {
         "3": {
           "subject": "Русский язык",
@@ -8455,6 +8477,24 @@
           "subject": "МДК 02.01",
           "room": "22",
           "teacher": "Бирюков В.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "тг1-24/2": {
+        "4": {
+          "subject": "МДК 01.03",
+          "room": "",
+          "teacher": "Емельянова Т.Г.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "МДК 02.04",
+          "room": "",
+          "teacher": "Емельянова Т.Г.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -8938,6 +8978,14 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
+        },
+        "3": {
+          "subject": "История",
+          "room": "",
+          "teacher": "Веселова Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
         }
       },
       "пкд1-23/2": {
@@ -8953,6 +9001,14 @@
           "subject": "БЖД",
           "room": "",
           "teacher": "Коптяева Я.Ю.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "История",
+          "room": "",
+          "teacher": "Веселова Т.Б.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -9064,9 +9120,9 @@
       },
       "пд1-26/4": {
         "1": {
-          "subject": "Литература",
+          "subject": "География",
           "room": "библ",
-          "teacher": "Дегтярева В.В.",
+          "teacher": "Колесникова Т.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -9075,6 +9131,14 @@
           "subject": "История",
           "room": "8",
           "teacher": "Брылев Д.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Литература",
+          "room": "",
+          "teacher": "Дегтярева В.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -9328,14 +9392,6 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
-        },
-        "3": {
-          "subject": "ДПО",
-          "room": "",
-          "teacher": "Вяткина А.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
         }
       },
       "тдк1-26/3": {
@@ -9584,6 +9640,32 @@
           "change_from": ""
         }
       },
+      "тп1-23": {
+        "2": {
+          "subject": "История России",
+          "room": "",
+          "teacher": "Веселова Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Ин.яз в пд",
+          "room": "",
+          "teacher": "Ковтун Е.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "История России",
+          "room": "",
+          "teacher": "Веселова Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "пд1-25/4": {
         "2": {
           "subject": "Уголовное право",
@@ -9682,17 +9764,17 @@
       },
       "тдк1-26/1": {
         "2": {
-          "subject": "МДК 05.01",
+          "subject": "Русский язык",
           "room": "28",
-          "teacher": "Райко И.О.",
+          "teacher": "Дегтярева В.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "3": {
-          "subject": "Русский язык",
+          "subject": "МДК 05.01",
           "room": "404",
-          "teacher": "Дегтярева В.В.",
+          "teacher": "Райко И.О.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -9725,7 +9807,7 @@
         },
         "5": {
           "subject": "Физика",
-          "room": "305",
+          "room": "",
           "teacher": "Ильящук Н.А.",
           "changed": false,
           "cancelled": false,
@@ -9976,24 +10058,6 @@
           "change_from": ""
         }
       },
-      "тп1-23": {
-        "3": {
-          "subject": "Ин.яз в пд",
-          "room": "",
-          "teacher": "Ковтун Е.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "История России",
-          "room": "",
-          "teacher": "Веселова Т.Б.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "пд1-24/2": {
         "3": {
           "subject": "МДК 01.04",
@@ -10118,58 +10182,6 @@
           "change_from": ""
         }
       },
-      "тг1-24/1": {
-        "3": {
-          "subject": "ДПО",
-          "room": "",
-          "teacher": "Вяткина А.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Менеджмент",
-          "room": "",
-          "teacher": "Головина Ю.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "МДК 04.01",
-          "room": "",
-          "teacher": "Головина Ю.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "тг1-24/3": {
-        "3": {
-          "subject": "ДПО",
-          "room": "",
-          "teacher": "Вяткина А.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Менеджмент",
-          "room": "",
-          "teacher": "Головина Ю.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "МДК 04.01",
-          "room": "",
-          "teacher": "Головина Ю.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "тдк1-26/2": {
         "3": {
           "subject": "Информатика",
@@ -10259,7 +10271,7 @@
         },
         "4": {
           "subject": "МДК 06.01",
-          "room": "405",
+          "room": "",
           "teacher": "Рогова И.Ю.",
           "changed": false,
           "cancelled": false,
@@ -10364,6 +10376,42 @@
           "change_from": ""
         }
       },
+      "тг1-24/1": {
+        "4": {
+          "subject": "Менеджмент",
+          "room": "",
+          "teacher": "Головина Ю.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "МДК 04.01",
+          "room": "",
+          "teacher": "Головина Ю.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "тг1-24/3": {
+        "4": {
+          "subject": "Менеджмент",
+          "room": "",
+          "teacher": "Головина Ю.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "МДК 04.01",
+          "room": "",
+          "teacher": "Головина Ю.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "б1-24/1": {
         "4": {
           "subject": "БЖД",
@@ -10403,47 +10451,5 @@
     },
     "сб": {}
   },
-  "changes": {
-    "2026-12-15": {
-      "ст1-25/3": {
-        "4": {
-          "lesson": {
-            "subject": "Литература",
-            "room": "211",
-            "teacher": "Коновалова О.В.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Психология (Кондрашкова Т.В.)"
-        }
-      },
-      "пк1-24/2": {
-        "3": {
-          "lesson": {
-            "subject": "Литература",
-            "room": "210",
-            "teacher": "Усольцева А.В.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Осн.экономики (Калмыкова И.А.)"
-        }
-      },
-      "ст1-25/1": {
-        "2": {
-          "lesson": {
-            "subject": "Страхование",
-            "room": "33",
-            "teacher": "Крестина И.И.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Ин.яз в пд (Ковтун Е.Е.)"
-        }
-      }
-    }
-  }
+  "changes": {}
 }
