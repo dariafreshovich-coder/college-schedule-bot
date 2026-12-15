@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T09:30:28.016620Z",
+  "generated_at": "2026-12-15T09:45:24.934184Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -5969,7 +5969,7 @@
       "пкд1-26/4": {
         "3": {
           "subject": "Орг.хранения",
-          "room": "305",
+          "room": "дист",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
