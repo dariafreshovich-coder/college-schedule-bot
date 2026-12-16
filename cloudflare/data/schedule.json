@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T09:15:30.980305Z",
+  "generated_at": "2026-12-16T10:00:29.670961Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -6772,14 +6772,6 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
-        },
-        "3": {
-          "subject": "ДПО",
-          "room": "уч.б",
-          "teacher": "Вяткина А.И.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
         }
       },
       "ст1-25/2": {
@@ -7684,14 +7676,6 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
-        },
-        "4": {
-          "subject": "ДПО",
-          "room": "уч.б",
-          "teacher": "Вяткина А.Ю.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
         }
       },
       "тг1-25/4": {
@@ -8068,32 +8052,6 @@
           "change_from": ""
         }
       },
-      "т1-25": {
-        "3": {
-          "subject": "Орг.обслуживания",
-          "room": "уч.р",
-          "teacher": "Кудрявцев А.П.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Химия",
-          "room": "26",
-          "teacher": "Прокопов Е.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Обществознание",
-          "room": "36",
-          "teacher": "Горобец Т.Ю.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "тп1-24": {
         "3": {
           "subject": "Инф. В ПД",
@@ -8387,6 +8345,24 @@
           "subject": "Химия",
           "room": "26",
           "teacher": "Прокопов Е.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "т1-25": {
+        "4": {
+          "subject": "Химия",
+          "room": "26",
+          "teacher": "Прокопов Е.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Обществознание",
+          "room": "36",
+          "teacher": "Горобец Т.Ю.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -9632,6 +9608,40 @@
           "change_from": ""
         }
       },
+      "т1-25": {
+        "2": {
+          "subject": "Орг.обслуживания",
+          "room": "",
+          "teacher": "Кудрявцев А.П.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Обществознание",
+          "room": "28",
+          "teacher": "Горобец Т.Ю.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Физкультура",
+          "room": "",
+          "teacher": "Кошкарева Н.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Литература",
+          "room": "",
+          "teacher": "Усольцева А.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "тп1-23": {
         "2": {
           "subject": "История России",
@@ -10011,32 +10021,6 @@
           "subject": "МДК 03.02 лаб.р.",
           "room": "",
           "teacher": "Кондрашкова Т.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "т1-25": {
-        "3": {
-          "subject": "Обществознание",
-          "room": "28",
-          "teacher": "Горобец Т.Ю.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Физкультура",
-          "room": "",
-          "teacher": "Кошкарева Н.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Литература",
-          "room": "",
-          "teacher": "Усольцева А.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
