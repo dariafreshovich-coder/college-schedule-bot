@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T07:30:30.382304Z",
+  "generated_at": "2026-12-17T09:30:27.348111Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -10428,18 +10428,18 @@
     "сб": {}
   },
   "changes": {
-    "2026-12-17": {
-      "пк1-242": {
-        "3": {
+    "2026-12-18": {
+      "ст1-25/3": {
+        "5": {
           "lesson": {
-            "subject": "История",
-            "room": "402",
-            "teacher": "Сухарев Н.А.",
+            "subject": "МДК 05.01",
+            "room": "37",
+            "teacher": "Сведенцев А.А.",
             "changed": false,
             "cancelled": false,
             "change_from": ""
           },
-          "old_description": "Физика (Ильящук Н.А.)"
+          "old_description": "Литература (Коновалова О.В.)"
         }
       }
     }
