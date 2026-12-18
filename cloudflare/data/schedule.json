@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T09:15:42.107759Z",
+  "generated_at": "2026-12-18T09:30:32.436644Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -4252,9 +4252,9 @@
           "change_from": ""
         },
         "4": {
-          "subject": "История",
+          "subject": "Ин.яз в пд",
           "room": "30/1",
-          "teacher": "Сибирякова Т.С.",
+          "teacher": "Бланкина А.К.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -5988,6 +5988,32 @@
           "change_from": ""
         }
       },
+      "б1-25/2": {
+        "3": {
+          "subject": "История",
+          "room": "",
+          "teacher": "Сибирякова Т.С.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "История",
+          "room": "405",
+          "teacher": "Сибирякова Т.С.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Статистика",
+          "room": "302",
+          "teacher": "Ковальчук Л.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "пкд1-25/1": {
         "4": {
           "subject": "Химия",
@@ -6109,24 +6135,6 @@
           "subject": "Физкультура",
           "room": "с.зал",
           "teacher": "Кошкарева Н.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "б1-25/2": {
-        "4": {
-          "subject": "История",
-          "room": "405",
-          "teacher": "Сибирякова Т.С.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Статистика",
-          "room": "302",
-          "teacher": "Ковальчук Л.А.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
