@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T09:30:32.436644Z",
+  "generated_at": "2026-12-20T11:00:36.470952Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -121,7 +121,7 @@
         },
         "3": {
           "subject": "Математика",
-          "room": "11",
+          "room": "29",
           "teacher": "Боровая В.В.",
           "changed": false,
           "cancelled": false,
@@ -485,7 +485,7 @@
         },
         "4": {
           "subject": "Психология",
-          "room": "29",
+          "room": "11",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -1124,6 +1124,14 @@
           "changed": false,
           "cancelled": false,
           "change_from": ""
+        },
+        "4": {
+          "subject": "ДПО",
+          "room": "",
+          "teacher": "Вяткина А.И.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
         }
       },
       "тг1-25/1": {
@@ -1155,6 +1163,48 @@
           "subject": "Математика",
           "room": "404",
           "teacher": "Верхотурова А.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "тг1-25/4": {
+        "1": {
+          "subject": "ДПО",
+          "room": "",
+          "teacher": "Вяткина А.И.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "2": {
+          "subject": "Разговоры о важном",
+          "room": "уч.к",
+          "teacher": "Якушенко О.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Математика",
+          "room": "304",
+          "teacher": "Ермалюк К.Е.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Пелих С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "5": {
+          "subject": "Математика",
+          "room": "304",
+          "teacher": "Ермалюк К.Е.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -1449,7 +1499,7 @@
       "ст1-25/2": {
         "2": {
           "subject": "Психология",
-          "room": "29",
+          "room": "11",
           "teacher": "Кондрашкова Т.В.",
           "changed": false,
           "cancelled": false,
@@ -1660,40 +1710,6 @@
           "change_from": ""
         }
       },
-      "тг1-25/4": {
-        "2": {
-          "subject": "Разговоры о важном",
-          "room": "уч.к",
-          "teacher": "Якушенко О.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "3": {
-          "subject": "Математика",
-          "room": "304",
-          "teacher": "Ермалюк К.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Пелих С.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "Математика",
-          "room": "304",
-          "teacher": "Ермалюк К.Е.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "тдк1-26/1": {
         "2": {
           "subject": "Разговоры о важном",
@@ -1825,7 +1841,7 @@
       "пк-23/к": {
         "3": {
           "subject": "МДК 06.01",
-          "room": "11",
+          "room": "29",
           "teacher": "Воронова Н.В.",
           "changed": false,
           "cancelled": false,
@@ -3379,6 +3395,14 @@
           "subject": "ИКТ",
           "room": "уч.б",
           "teacher": "Синкина А.Ю.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "ДПО",
+          "room": "",
+          "teacher": "Вяткина А.И.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
