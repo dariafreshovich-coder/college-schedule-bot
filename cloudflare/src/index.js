@@ -41,6 +41,12 @@ let sensorTableReady = false;
 let cachedSchedule;
 let cachedWeather = { value: null, expires: 0 };
 
+// 21.12.2026 only. Morning groups count the first “Уроки о важном” as slot 2.
+const SHORT_MONDAY = {
+  morning: { 1: "08:30–09:40", 2: "09:50–10:20", 3: "10:30–11:40", 4: "11:55–13:05", 5: "13:15–14:25", 6: "15:15–16:25" },
+  afternoon: { 1: "08:30–09:40", 2: "10:30–11:40", 3: "11:55–13:05", 4: "13:15–14:25", 5: "14:35–15:05", 6: "15:15–16:25" },
+};
+
 const BELL_SCHEDULES = {
   regular: {
     1: "08:30–10:00",
@@ -1184,8 +1190,11 @@ function formatSchedule(data, group, selected, timezone, checkedAt = null, chang
     ...(weatherLine ? [weatherLine] : []),
     "",
   ];
-  const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair);
-  const bellTimes = bellTimesForWeekday(targetDate.weekday, importantLessonIsSecondPair);
+  const shortMonday = targetDate.iso === "2026-12-21";
+  const bellTimes = shortMonday
+    ? (importantLessonIsSecondPair ? SHORT_MONDAY.morning : SHORT_MONDAY.afternoon)
+    : bellTimesForWeekday(targetDate.weekday, importantLessonIsSecondPair);
+  const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair, bellTimes, shortMonday);
   for (const pair of changedPairs.keys()) {
     if (lessons[pair]) continue;
     const time = bellTimes[pair] || "";
@@ -1320,11 +1329,10 @@ function extraRulesForWeekday(weekday, importantLessonIsSecondPair = false) {
   return importantLessonIsSecondPair ? BELL_EXTRA_RULES.mondayImportantPair : BELL_EXTRA_RULES.monday;
 }
 
-function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPair = false) {
-  const bellTimes = bellTimesForWeekday(weekday, importantLessonIsSecondPair);
+function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPair, bellTimes, shortMonday) {
   const lunchShift = lunchShiftForGroup(group);
   const entries = [];
-  const secondImportantPair = weekday === 1 ? secondImportantPairForMonday(lessons) : null;
+  const secondImportantPair = !shortMonday && weekday === 1 ? secondImportantPairForMonday(lessons) : null;
   const allPairNumbers = Object.keys(lessons)
     .map(Number)
     .filter(Number.isFinite)
@@ -1333,7 +1341,12 @@ function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPa
   const existingPairs = new Set(allPairNumbers);
   const existingNormalPairs = new Set(pairNumbers);
 
-  const weekdayRules = extraRulesForWeekday(weekday, importantLessonIsSecondPair);
+  const weekdayRules = shortMonday
+    ? [
+        { afterPair: importantLessonIsSecondPair ? 3 : 2, start: "11:40", end: "11:55", text: "🧹 Уборка кабинетов" },
+        { afterPair: 6, start: "16:25", text: "🧹 Уборка кабинетов" },
+      ]
+    : extraRulesForWeekday(weekday, importantLessonIsSecondPair);
   for (const pair of pairNumbers) {
     const timeText = bellTimes[pair] || "";
     const range = parseTimeRange(timeText);
@@ -1418,7 +1431,7 @@ function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPa
       type: "extra",
       text: rule.text,
       start: timeToMinutes(rule.start),
-      end: timeToMinutes(rule.end),
+      end: timeToMinutes(rule.end || rule.start),
     });
   }
 
