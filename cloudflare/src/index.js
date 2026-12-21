@@ -47,6 +47,14 @@ const SHORT_MONDAY = {
   afternoon: { 1: "08:30–09:40", 2: "10:30–11:40", 3: "11:55–13:05", 4: "13:15–14:25", 5: "14:35–15:05", 6: "15:15–16:25" },
 };
 
+const SHORT_TUESDAY = {
+  times: { 1: "08:30–09:50", 2: "10:00–11:20", 3: "11:35–12:55", 4: "13:05–14:25", 5: "14:35–15:55" },
+  rules: [
+    { afterPair: 2, start: "11:20", end: "11:35", text: "🧹 Уборка кабинетов" },
+    { afterPair: 5, start: "15:55", text: "🧹 Уборка кабинетов" },
+  ],
+};
+
 const BELL_SCHEDULES = {
   regular: {
     1: "08:30–10:00",
@@ -1191,10 +1199,11 @@ function formatSchedule(data, group, selected, timezone, checkedAt = null, chang
     "",
   ];
   const shortMonday = targetDate.iso === "2026-12-21";
+  const shortTuesday = targetDate.iso === "2026-12-22";
   const bellTimes = shortMonday
     ? (importantLessonIsSecondPair ? SHORT_MONDAY.morning : SHORT_MONDAY.afternoon)
-    : bellTimesForWeekday(targetDate.weekday, importantLessonIsSecondPair);
-  const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair, bellTimes, shortMonday);
+    : shortTuesday ? SHORT_TUESDAY.times : bellTimesForWeekday(targetDate.weekday, importantLessonIsSecondPair);
+  const entries = buildScheduleEntries(lessons, group, targetDate.weekday, importantLessonIsSecondPair, bellTimes, shortMonday, shortTuesday);
   for (const pair of changedPairs.keys()) {
     if (lessons[pair]) continue;
     const time = bellTimes[pair] || "";
@@ -1329,7 +1338,7 @@ function extraRulesForWeekday(weekday, importantLessonIsSecondPair = false) {
   return importantLessonIsSecondPair ? BELL_EXTRA_RULES.mondayImportantPair : BELL_EXTRA_RULES.monday;
 }
 
-function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPair, bellTimes, shortMonday) {
+function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPair, bellTimes, shortMonday, shortTuesday) {
   const lunchShift = lunchShiftForGroup(group);
   const entries = [];
   const secondImportantPair = !shortMonday && weekday === 1 ? secondImportantPairForMonday(lessons) : null;
@@ -1346,7 +1355,7 @@ function buildScheduleEntries(lessons, group, weekday, importantLessonIsSecondPa
         { afterPair: importantLessonIsSecondPair ? 3 : 2, start: "11:40", end: "11:55", text: "🧹 Уборка кабинетов" },
         { afterPair: 6, start: "16:25", text: "🧹 Уборка кабинетов" },
       ]
-    : extraRulesForWeekday(weekday, importantLessonIsSecondPair);
+    : shortTuesday ? SHORT_TUESDAY.rules : extraRulesForWeekday(weekday, importantLessonIsSecondPair);
   for (const pair of pairNumbers) {
     const timeText = bellTimes[pair] || "";
     const range = parseTimeRange(timeText);
