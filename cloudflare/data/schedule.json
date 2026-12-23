@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T06:00:51.167265Z",
+  "generated_at": "2026-12-23T06:15:30.177641Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -8979,21 +8979,5 @@
     },
     "сб": {}
   },
-  "changes": {
-    "2026-12-23": {
-      "м1-26": {
-        "2": {
-          "lesson": {
-            "subject": "География",
-            "room": "306",
-            "teacher": "Колесникова Т.В.",
-            "changed": false,
-            "cancelled": false,
-            "change_from": ""
-          },
-          "old_description": "Литература (Коновалова О.В.)"
-        }
-      }
-    }
-  }
+  "changes": {}
 }
