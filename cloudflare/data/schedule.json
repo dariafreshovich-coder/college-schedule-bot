@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T09:30:49.454260Z",
+  "generated_at": "2026-12-23T01:30:34.725396Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -5923,7 +5923,7 @@
         },
         "5": {
           "subject": "Литература",
-          "room": "210",
+          "room": "дист",
           "teacher": "Усольцева А.В.",
           "changed": false,
           "cancelled": false,
