@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T06:15:30.177641Z",
+  "generated_at": "2026-12-23T07:30:34.858257Z",
   "source": "Cloud Mail",
   "groups": [
     "ПК1-26/1",
@@ -7094,6 +7094,32 @@
           "change_from": ""
         }
       },
+      "пк1-24/2": {
+        "2": {
+          "subject": "Физкультура",
+          "room": "с.зал",
+          "teacher": "Плюснина С.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "Физика",
+          "room": "305",
+          "teacher": "Ильящук Н.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "Математика",
+          "room": "403",
+          "teacher": "Головина И.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "пк1-24/3": {
         "2": {
           "subject": "Инф. В ПД",
@@ -7252,6 +7278,32 @@
           "change_from": ""
         }
       },
+      "тг2-26": {
+        "2": {
+          "subject": "МДК 03.01",
+          "room": "уч.к",
+          "teacher": "Гаврилова К.Н.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "3": {
+          "subject": "МДК 01.02",
+          "room": "29/1",
+          "teacher": "Кабриль Т.Б.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        },
+        "4": {
+          "subject": "ИКТ",
+          "room": "35",
+          "teacher": "Харитонова С.В.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
       "тдк1-26/1": {
         "2": {
           "subject": "МДК 05.03",
@@ -7296,27 +7348,37 @@
           "change_from": ""
         }
       },
-      "пк1-24/2": {
+      "пк1-23/2": {
         "3": {
-          "subject": "Физика",
-          "room": "305",
-          "teacher": "Ильящук Н.А.",
+          "subject": "БЖД",
+          "room": "402/2",
+          "teacher": "Коптяева Я.Ю.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
         "4": {
-          "subject": "Математика",
-          "room": "403",
-          "teacher": "Головина И.А.",
+          "subject": "Предпр.деятельн.",
+          "room": "29",
+          "teacher": "Михеева Е.А.",
+          "changed": false,
+          "cancelled": false,
+          "change_from": ""
+        }
+      },
+      "пк-23/к": {
+        "3": {
+          "subject": "МДК 06.01",
+          "room": "10",
+          "teacher": "Воронова Н.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
         },
-        "5": {
-          "subject": "Физкультура",
-          "room": "с.зал",
-          "teacher": "Плюснина С.Н.",
+        "4": {
+          "subject": "Предпр.деятельн.",
+          "room": "29",
+          "teacher": "Михеева Е.А.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
@@ -7470,32 +7532,6 @@
           "change_from": ""
         }
       },
-      "тг2-26": {
-        "3": {
-          "subject": "МДК 01.02",
-          "room": "29/1",
-          "teacher": "Кабриль Т.Б.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "4": {
-          "subject": "ИКТ",
-          "room": "35",
-          "teacher": "Харитонова С.В.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "МДК 03.01",
-          "room": "уч.к",
-          "teacher": "Гаврилова К.Н.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
       "тдк1-26/3": {
         "3": {
           "subject": "Русский язык",
@@ -7543,42 +7579,6 @@
           "subject": "МДК 05.02лаб.р",
           "room": "МКД",
           "teacher": "Серебрякова Е.Н.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пк1-23/2": {
-        "4": {
-          "subject": "Предпр.деятельн.",
-          "room": "29",
-          "teacher": "Михеева Е.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "БЖД",
-          "room": "402/2",
-          "teacher": "Коптяева Я.Ю.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        }
-      },
-      "пк-23/к": {
-        "4": {
-          "subject": "Предпр.деятельн.",
-          "room": "29",
-          "teacher": "Михеева Е.А.",
-          "changed": false,
-          "cancelled": false,
-          "change_from": ""
-        },
-        "5": {
-          "subject": "МДК 06.01",
-          "room": "11",
-          "teacher": "Воронова Н.В.",
           "changed": false,
           "cancelled": false,
           "change_from": ""
